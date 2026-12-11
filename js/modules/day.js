@@ -437,7 +437,8 @@
             journey.position = places.length;
             save();
             play("chime");
-            location.href = "passport.html";
+            if (GCP.track) GCP.track("journey-finish", "যাত্রা শেষ");
+            setTimeout(() => { location.href = "passport.html"; }, 300);
         };
     }
 

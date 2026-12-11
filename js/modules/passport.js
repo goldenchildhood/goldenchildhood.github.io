@@ -251,6 +251,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. SAVE AND SHARE
     // ======================================
 
+    const track = (name, title) => { if (GCP.track) GCP.track(name, title); };
+
     function shareLink(model) {
         return (GCP.SITE_URL || location.origin + "/") + "passport.html#s=" + GCP.spread.encode(model);
     }
@@ -303,10 +305,11 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => URL.revokeObjectURL(url), 8000);
             play("stamp");
             $("recTitle").textContent = "✓ ভিডিও নামানো হয়েছে! Facebook, WhatsApp-এ দাও।";
+            track("video-download", "ভিডিও নামানো");
             $("recActions").hidden = false;
             $("recShare").hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
             $("recShare").onclick = async () => {
-                try { await navigator.share({ files: [file], text: "আমার শৈশবের পাসপোর্ট খুলে দেখো! তুমিও তোমারটা বানাও → " + shareLink(model) }); } catch (e) { /* closed */ }
+                try { await navigator.share({ files: [file], text: "আমার শৈশবের পাসপোর্ট খুলে দেখো! তুমিও তোমারটা বানাও → " + shareLink(model) }); track("share", "বন্ধুকে পাঠানো"); } catch (e) { /* closed */ }
             };
         } catch (e) {
             console.error(e);
@@ -335,6 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 setTimeout(() => URL.revokeObjectURL(url), 4000);
                 play("stamp");
                 toast("ছবি নামানো হয়েছে ✓ এবার Facebook-এ দাও!");
+                track("image-download", "ছবি নামানো");
             } catch (e) {
                 console.error(e);
                 toast("ছবি বানাতে সমস্যা হলো, আবার চেষ্টা করো।");
@@ -356,18 +360,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     $("shareBtn").disabled = false;
                     if (file && navigator.canShare({ files: [file] })) {
                         await navigator.share({ files: [file], text: text + " " + link });
+                        track("share", "বন্ধুকে পাঠানো");
                         return toast("পাঠানো হয়েছে ✓");
                     }
                 }
                 if (navigator.share) {
                     await navigator.share({ title: "শৈশবের পাসপোর্ট", text, url: link });
+                    track("share", "বন্ধুকে পাঠানো");
                     return toast("পাঠানো হয়েছে ✓");
                 }
                 await navigator.clipboard.writeText(text + " " + link);
+                track("share-copy", "লিংক কপি");
                 toast("লিংক কপি হয়েছে ✓ বন্ধুদের পাঠাও!");
             } catch (e) {
                 if (e && e.name === "AbortError") return;
-                try { await navigator.clipboard.writeText(link); toast("লিংক কপি হয়েছে ✓"); } catch (x) { toast("শেয়ার করা গেল না, ছবি নামিয়ে পাঠাও।"); }
+                try { await navigator.clipboard.writeText(link); track("share-copy", "লিংক কপি"); toast("লিংক কপি হয়েছে ✓"); } catch (x) { toast("শেয়ার করা গেল না, ছবি নামিয়ে পাঠাও।"); }
             }
         };
 
@@ -460,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
             $("downloadBtn").hidden = true;
             $("videoBtn").hidden = true;
             $("makeOwn").hidden = false;
+            $("makeOwn").addEventListener("click", () => track("friend-make-own", "বন্ধুর পাসপোর্ট দেখে নিজেরটা বানাতে গেল"));
             bindActions(friend);
             reveal(friend);
             return;

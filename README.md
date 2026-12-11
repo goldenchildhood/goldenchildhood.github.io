@@ -34,7 +34,8 @@ An interactive Bengali web experience. You spend one day back in a Bangladeshi c
 - **Era-aware.** Memories are matched to the years when *you* were 5–14, so a 90s kid and a 2010s kid are treated fairly.
 - **Opt-in grown-up jokes.** A 🔞 switch on the passport adds cheeky roasts. It only appears for visitors who are 18 or older.
 - **Share without a backend.** A friend link carries the whole passport in the URL hash (`passport.html#s=…`).
-- **Private by design.** Everything stays in the visitor's browser (localStorage). Nothing is sent to a server.
+- **Private by design.** Everything stays in the visitor's browser (localStorage): name, photo and answers never leave it.
+- **Visitor counts.** [GoatCounter](https://www.goatcounter.com) (no cookies) counts page views and a few buttons: journey start, journey finish, image download, video download, share, and "make my own" from a friend's link. The friend link's `#s=…` part is never sent. Counting is off on localhost. See `js/modules/analytics.js`.
 
 ## Art and sound
 

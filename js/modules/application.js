@@ -250,6 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
         el.choices.hidden = true;
         el.reaction.textContent = "";
         el.approved.classList.add("stamped");
+        if (GCP.track) GCP.track("journey-start", "যাত্রা শুরু");
 
         await wait(1600);
         window.location.href = "./quiz.html";
