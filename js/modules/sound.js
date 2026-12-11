@@ -13,6 +13,8 @@ GCP.sound = (function () {
 
     let ctx = null;
     let master = null;
+    let freshBus = null;
+    let outNode = null;                 // the last node before the speakers (the video records from it)
     let enabled = false;
     let noiseBuffer = null;
     let ambience = null; // { nodes: [], timers: [] }
@@ -41,6 +43,7 @@ GCP.sound = (function () {
         master = ctx.createGain();
         master.gain.value = 1.9;
         master.connect(lowCut).connect(presence).connect(compressor).connect(ctx.destination);
+        outNode = compressor;
 
         noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
@@ -439,6 +442,13 @@ GCP.sound = (function () {
         });
     };
 
+    /* the table cracking under the passport: sharp splinters, then a low creak */
+    effects.tableCrack = function () {
+        [0.02, 0.07, 0.11, 0.18, 0.26, 0.31].forEach((s, i) => noise({ start: s, dur: 0.045, vol: 0.22 - i * 0.02, type: "highpass", freq: 2600 + i * 350, q: 0.8 }));
+        toneRaw({ freq: 180, endFreq: 95, start: 0.05, dur: 0.35, vol: 0.06, type: "sawtooth", attack: 0.01 });
+        noise({ start: 0.0, dur: 0.3, vol: 0.18, freq: 300, q: 0.7 });
+    };
+
     /* a steady hiss the caller can turn up and down (TV snow) */
     function hissLoop(vol = 0.1) {
         const quiet = { setVolume() {}, stop() {} };
@@ -551,6 +561,28 @@ GCP.sound = (function () {
                 if (playFile(name, opts)) return;
                 if (effects[name]) effects[name]();
             } catch (e) { console.warn("[GCP] sound", name, e); }
+        },
+        /* play a built-in effect on its own channel, so it can be cut off and started
+           again from the top (the welcome radio restarts on every touch) */
+        playFresh(name) {
+            if (!enabled || !ensure() || !effects[name]) return;
+            if (ctx.state === "suspended") ctx.resume();
+            if (freshBus) { const old = freshBus; old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 400); }
+            const bus = ctx.createGain();
+            bus.connect(master);
+            freshBus = bus;
+            const main = master;
+            master = bus;                       // the effect's notes connect to "master" as they are made
+            try { effects[name](); } catch (e) { console.warn("[GCP] sound", name, e); } finally { master = main; }
+        },
+        /* a copy of everything that plays, as a stream (the passport video records it) */
+        capture() {
+            if (!ensure() || !ctx.createMediaStreamDestination) return null;
+            if (ctx.state === "suspended") ctx.resume();
+            const dest = ctx.createMediaStreamDestination();
+            outNode.connect(dest);
+            if (filesBus) filesBus.connect(dest);
+            return { stream: dest.stream, stop() { try { outNode.disconnect(dest); if (filesBus) filesBus.disconnect(dest); } catch (e) { /* gone */ } } };
         },
         loop: startLoop,
         hiss: hissLoop,

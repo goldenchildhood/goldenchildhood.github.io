@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /* stamps land one after another */
     function stampIn() {
         if (reduced) return;
-        const marks = stage.querySelectorAll(".sp-es, .sp-warn, .sp-visa:not(.off), .sp-bw:not(.off):not(.q) .sp-seal");
+        const marks = stage.querySelectorAll(".sp-approved, .sp-es, .sp-warn, .sp-visa:not(.off), .sp-bw:not(.off):not(.q) .sp-seal");
         marks.forEach((el, i) => el.style.setProperty("--d", 300 + i * 70));
         stage.classList.add("sp-anim");
         let n = 0;
@@ -100,7 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function draw(model, { animate = false } = {}) {
-        GCP.spread.render(stage, model, { adult: model.own && model.adultOK && Boolean(settings().adult) });
+        if (model.own) model.theme = settings().theme || "red";
+        GCP.spread.render(stage, model, { adult: model.own && model.adultOK && Boolean(settings().adult), theme: model.theme });
         if (animate) stampIn();
     }
 
@@ -108,35 +109,132 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. OPENING THE PASSPORT
     // ======================================
 
+    /* the closed passport wears the colour picked under it */
+    function coverTheme(model) {
+        const id = model.own ? settings().theme || "red" : model.theme;
+        const theme = (GCP.PASSPORT_THEMES || []).find((t) => t.id === id) || {};
+        if (theme.cov) { $("cover").style.setProperty("--c1", theme.cov[0]); $("cover").style.setProperty("--c2", theme.cov[1]); }
+    }
+
     function reveal(model) {
         show("reveal");
         $("coverName").textContent = model.nickname;
-        const opened = model.own && settings().revealed;
+        coverTheme(model);
+        const intro = $("intro");
+
+        /* it lands: a thud, the table cracks, a puff of dust, the screen shakes a little */
+        function land() {
+            if (reduced) return;
+            setTimeout(() => {
+                play("stamp");
+                play("tableCrack");
+                if (navigator.vibrate) navigator.vibrate(30);
+                intro.classList.add("shake", "landed");
+                const dust = $("dust");
+                for (let i = 0; i < 22; i++) {
+                    const d = document.createElement("i");
+                    const chip = i % 3 === 0;                             // a few bits of wood fly too
+                    if (chip) d.className = "chip";
+                    const a = Math.PI + (i / 21) * Math.PI;
+                    d.style.setProperty("--dx", Math.cos(a) * (chip ? 120 + Math.random() * 120 : 70 + Math.random() * 90) + "px");
+                    d.style.setProperty("--dy", Math.sin(a) * (chip ? 40 + Math.random() * 50 : 10 + Math.random() * 30) - 6 + "px");
+                    dust.appendChild(d);
+                }
+                setTimeout(() => play("tick"), 240);                     // the little second bump
+                setTimeout(() => { dust.innerHTML = ""; intro.classList.remove("shake"); }, 1000);
+            }, 600);
+        }
+        /* browsers allow no sound before the page is touched, so the passport waits in the
+           air: the first touch drops it (with its thud and the crack), the next one opens it */
+        /* the landing is the big moment, so it always waits for that first touch and is heard,
+           even if the journey was played without sound */
+        const canSound = Boolean(GCP.sound && GCP.sound.isSupported());
+        let waiting = !reduced && canSound;
+        let droppedAt = 0;
+        if (waiting) {
+            intro.classList.add("waiting");
+            $("coverTap").innerHTML = `<span aria-hidden="true">👆</span> ছুঁয়ে পাসপোর্ট নামাও`;
+            const drop = () => {
+                window.removeEventListener("pointerdown", drop, true);
+                GCP.sound.setEnabled(true);
+                waiting = false;
+                droppedAt = performance.now();                       // this touch only drops it; the next one opens it
+                intro.classList.remove("waiting");
+                $("coverTap").innerHTML = `<span aria-hidden="true">👆</span> ছুঁয়ে পাসপোর্ট খোলো`;
+                const book = $("cover");
+                [book, ...intro.querySelectorAll(".pv-shadow, .pv-tap")].forEach((n) => { n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; });
+                land();
+            };
+            window.addEventListener("pointerdown", drop, true);
+        } else {
+            land();
+        }
+
+        let opening = false;
         const open = () => {
+            if (opening || waiting || performance.now() - droppedAt < 1100) return;
+            opening = true;
             $("cover").classList.add("opening");
+            $("coverTap").style.visibility = "hidden";
             play("pageFlip");
             setTimeout(() => {
-                $("cover").hidden = true;
+                play("sparkle");
+                const box = $("cover").getBoundingClientRect(), host = intro.getBoundingClientRect();
+                for (let i = 0; i < 16; i++) {
+                    const sp = document.createElement("span");
+                    sp.className = "pv-sparkle"; sp.textContent = i % 3 ? "✦" : "★";
+                    sp.style.left = box.left - host.left + box.width / 2 + "px";
+                    sp.style.top = box.top - host.top + box.height / 2 + "px";
+                    const a = (i / 16) * Math.PI * 2;
+                    sp.style.setProperty("--dx", Math.cos(a) * 190 + "px");
+                    sp.style.setProperty("--dy", Math.sin(a) * 190 + "px");
+                    intro.appendChild(sp);
+                    setTimeout(() => sp.remove(), 1200);
+                }
+            }, reduced ? 0 : 420);
+            setTimeout(() => intro.classList.add("gone"), reduced ? 0 : 1050);
+            setTimeout(() => {
+                intro.hidden = true;
                 $("view").hidden = false;
                 $("actions").hidden = false;
+                $("view").classList.remove("enter"); void $("view").offsetWidth; $("view").classList.add("enter");
                 layout();
                 draw(model, { animate: true });
                 if (model.own) saveSettings({ revealed: true });
                 showPending(model);
-            }, reduced ? 0 : 520);
+                if (!history.state || history.state.pv !== "open") history.pushState({ pv: "open" }, "");   // Back returns to the cover
+            }, reduced ? 0 : 1380);
         };
-        if (opened) {
-            $("cover").hidden = true;
-            $("view").hidden = false;
-            $("actions").hidden = false;
-            layout();
-            draw(model);
-            showPending(model);
-        } else {
-            $("cover").onclick = open;
-        }
+        $("cover").onclick = open;
+
+        /* back to the closed cover: it drops onto the table again, in the colour now picked */
+        reveal.toCover = () => {
+            $("view").hidden = true;
+            $("actions").hidden = true;
+            intro.hidden = false;
+            intro.classList.remove("gone", "landed", "shake");
+            $("cover").classList.remove("opening");
+            $("coverTap").style.visibility = "";
+            coverTheme(model);
+            const book = $("cover");
+            book.style.animation = "none"; void book.offsetWidth; book.style.animation = "";
+            book.querySelectorAll(".pv-shadow").forEach((n) => { n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; });
+            intro.querySelectorAll(".pv-tap").forEach((n) => { n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; });
+            opening = false;
+            window.scrollTo({ top: 0, behavior: "auto" });
+            land();
+        };
+        $("toCover").onclick = () => {
+            if (history.state && history.state.pv === "open") history.back(); else reveal.toCover();
+        };
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!$("view").hidden) draw(model); });
     }
+
+    /* the browser's Back button: closes the video window first, then goes from the open passport to its cover */
+    window.addEventListener("popstate", () => {
+        if (!$("rec").hidden) { $("rec").hidden = true; $("recFrame").innerHTML = ""; return; }
+        if (!$("view").hidden && reveal.toCover) reveal.toCover();
+    });
 
     function showPending(model) {
         if (!model.own) return;
@@ -167,6 +265,62 @@ document.addEventListener("DOMContentLoaded", () => {
         return new File([blob], fileName(model), { type: "image/png" });
     }
 
+    /* the video: the closed passport drops, opens, and the spread comes up */
+    async function makeVideo(model) {
+        if (!GCP.passportVideo || !GCP.passportVideo.supported()) {
+            toast("এই browser-এ ভিডিও বানানো যায় না 😔 Chrome-এ চেষ্টা করো, নয়তো ছবি নামাও।");
+            return;
+        }
+        const btn = $("videoBtn");
+        btn.disabled = true;
+        $("rec").hidden = false;
+        history.pushState({ pv: "rec" }, "");
+        $("recTitle").textContent = "🎬 তোমার ভিডিও তৈরি হচ্ছে… একটু অপেক্ষা করো";
+        $("recActions").hidden = true;
+        $("recBar").style.width = "0%";
+        try {
+            stage.classList.add("sp-nostamp");                       // the video stamps it itself, as it lands
+            const png = await GCP.spread.toBlob(stage).finally(() => stage.classList.remove("sp-nostamp"));
+            /* the stamp lands on the round mark at the lower left corner of the photo, clear of the name and the area */
+            const ring = stage.querySelector(".sp-ring2");
+            let stampAt = null;
+            if (ring) {
+                const sr = stage.getBoundingClientRect(), r = ring.getBoundingClientRect(), k = sr.width / (GCP.spread.W || 1310);
+                stampAt = { x: (r.left - sr.left + r.width / 2) / k, y: (r.top - sr.top + r.height / 2) / k };
+            }
+            const theme = (GCP.PASSPORT_THEMES || []).find((t) => t.id === (settings().theme || "red")) || GCP.PASSPORT_THEMES[0];
+            const { blob, ext, type } = await GCP.passportVideo.record({
+                png, theme, name: model.nickname, stampAt,
+                site: (GCP.SITE_URL || location.origin).replace(/^https?:\/\//, "").replace(/\/$/, ""),
+                mount: $("recFrame"),
+                progress: (k) => { $("recBar").style.width = Math.round(k * 100) + "%"; }
+            });
+            const file = new File([blob], fileName(model).replace(/\.png$/, "." + ext), { type });
+            const url = URL.createObjectURL(file);
+            const a = document.createElement("a");
+            a.href = url; a.download = file.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 8000);
+            play("stamp");
+            $("recTitle").textContent = "✓ ভিডিও নামানো হয়েছে! Facebook, WhatsApp-এ দাও।";
+            $("recActions").hidden = false;
+            $("recShare").hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+            $("recShare").onclick = async () => {
+                try { await navigator.share({ files: [file], text: "আমার শৈশবের পাসপোর্ট খুলে দেখো! তুমিও তোমারটা বানাও → " + shareLink(model) }); } catch (e) { /* closed */ }
+            };
+        } catch (e) {
+            console.error(e);
+            $("recTitle").textContent = "ভিডিও বানাতে সমস্যা হলো 😔 ছবি নামিয়ে পাঠাও।";
+            $("recActions").hidden = false;
+            $("recShare").hidden = true;
+        }
+        $("recClose").onclick = () => {
+            if (history.state && history.state.pv === "rec") history.back();
+            else { $("rec").hidden = true; $("recFrame").innerHTML = ""; }
+        };
+        btn.disabled = false;
+    }
+
     function bindActions(model) {
         $("downloadBtn").onclick = async () => {
             const btn = $("downloadBtn");
@@ -187,6 +341,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             btn.disabled = false;
         };
+
+        $("videoBtn").onclick = () => makeVideo(model);
 
         $("shareBtn").onclick = async () => {
             const link = shareLink(model);
@@ -219,6 +375,25 @@ document.addEventListener("DOMContentLoaded", () => {
             saveSettings({ photoDone: false });
             location.reload();
         };
+
+        if (model.own && GCP.PASSPORT_THEMES) {
+            const box = $("themes");
+            box.hidden = false;
+            const paint = () => {
+                const cur = settings().theme || "red";
+                box.innerHTML = `<span>🎨 পাসপোর্টের রং বাছো</span>` + GCP.PASSPORT_THEMES.map((t) =>
+                    `<button type="button" class="pv-theme${t.id === cur ? " on" : ""}" data-t="${t.id}"><i style="--a:${t.sw[0]};--b:${t.sw[1]}"></i>${t.name}</button>`).join("");
+            };
+            paint();
+            box.onclick = (e) => {
+                const b = e.target.closest(".pv-theme");
+                if (!b) return;
+                saveSettings({ theme: b.dataset.t });
+                paint();
+                draw(model);
+                play("pageFlip");
+            };
+        }
 
         if (model.own && model.adultOK) {
             $("adultRow").hidden = false;
@@ -283,6 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
             $("sharedNote").textContent = `দেখো তো, ${friend.nickname}-এর ছোটবেলা কেমন ছিল! খুলে দেখো, তারপর নিজেরটা বানাও।`;
             $("photoBtn").hidden = true;
             $("downloadBtn").hidden = true;
+            $("videoBtn").hidden = true;
             $("makeOwn").hidden = false;
             bindActions(friend);
             reveal(friend);

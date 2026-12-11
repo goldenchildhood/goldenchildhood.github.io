@@ -135,7 +135,7 @@ GCP.spread = (function () {
             g: GCP.VISAS.filter((v) => m.games[v.id]).map((v) => [GCP.VISAS.indexOf(v), m.games[v.id].value, MEDALS.indexOf(m.games[v.id].medal)]),
             w: m.broom, t: m.treasure,
             d: m.badges.map((id) => GCP.PASSPORT_BADGES.findIndex((b) => b.id === id)),
-            l: m.level.n
+            l: m.level.n, h: m.theme || "red"
         };
         const bytes = new TextEncoder().encode(JSON.stringify(data));
         let bin = "";
@@ -172,7 +172,8 @@ GCP.spread = (function () {
                 games, broom,
                 treasure: (Array.isArray(d.t) ? d.t : []).filter((id) => GCP.MEMORY[id]).slice(0, 9),
                 badges: (Array.isArray(d.d) ? d.d : []).map((i) => GCP.PASSPORT_BADGES[i]).filter(Boolean).map((b) => b.id),
-                level: tier ? { n: tier.level, icon: tier.icon, rank: tier.rank } : { n: 1, icon: "🌱", rank: "" }
+                level: tier ? { n: tier.level, icon: tier.icon, rank: tier.rank } : { n: 1, icon: "🌱", rank: "" },
+                theme: (GCP.PASSPORT_THEMES || []).some((t) => t.id === d.h) ? d.h : "red"
             });
         } catch (e) {
             return null;
@@ -234,41 +235,42 @@ GCP.spread = (function () {
         const C = GCP.CHARACTERS;
         const top = C[m.top];
         const roast = roastFor(m, opts.adult);
-        const ink = (i) => GCP.INKS[i % GCP.INKS.length];
+        const ink = (i) => `var(--i${i % 5})`;
         const site = (GCP.SITE_URL || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
         const charArt = GCP.CHARACTER_ART ? GCP.CHARACTER_ART[top.art - 1] : "";
 
+        const visaCell = (cls, k, icon, name, medal, tip) =>
+            `<div class="sp-visa ${cls}"${k ? ` style="--k:${k}"` : ""} title="${esc(tip)}"><span class="sp-ring">${icon}${medal ? `<em>${medal}</em>` : ""}</span><b>${esc(name)}</b></div>`;
         const visas = GCP.VISAS.map((v, i) => {
             const g = m.games[v.id];
             const pic = GCP.VISA_ART[v.id] ? art(GCP.VISA_ART[v.id]) : "";
             const icon = pic ? `<img src="${pic}" alt="">` : `<i>${v.icon}</i>`;
-            if (!g) return `<div class="sp-visa off">${icon}<div><b>${esc(v.title)}</b><small>ভিসা বাকি</small></div></div>`;
-            return `<div class="sp-visa" style="--k:${ink(i)}"><em>${g.medal || "✓"}</em>${icon}<div><b>${esc(v.title)}</b><small>${esc(v.fmt(g.value))}</small></div></div>`;
+            return g ? visaCell("", ink(i), icon, v.title, g.medal || "✓", v.fmt(g.value)) : visaCell("off", "", icon, v.title, "", "ভিসা বাকি");
         });
         const broom = m.broom === 0
-            ? `<div class="sp-visa fun"><i>🧹</i><div><b>সন্ধ্যায় ফেরা</b><small>আম্মুর ঝাড়ু!</small></div></div>`
-            : m.broom === 1
-                ? `<div class="sp-visa" style="--k:#2e7d4f"><em>✓</em><i>🏠</i><div><b>সন্ধ্যায় ফেরা</b><small>সময়মতো ফিরেছি</small></div></div>`
-                : `<div class="sp-visa off"><i>🧹</i><div><b>সন্ধ্যায় ফেরা</b><small>ভিসা বাকি</small></div></div>`;
+            ? visaCell("fun", "var(--red)", "<i>🧹</i>", "সন্ধ্যায় ফেরা", "!", "আম্মুর ঝাড়ু!")
+            : m.broom === 1 ? visaCell("", "var(--teal)", "<i>🏠</i>", "সন্ধ্যায় ফেরা", "✓", "সময়মতো ফিরেছি")
+                : visaCell("off", "", "<i>🧹</i>", "সন্ধ্যায় ফেরা", "", "ভিসা বাকি");
 
         const loot = Array.from({ length: 9 }, (_, i) => {
             const id = m.treasure[i];
-            if (!id) return `<div class="sp-loot empty"><span class="sp-it"></span><span class="sp-itn">—</span></div>`;
+            if (!id) return `<span class="sp-loot empty"></span>`;
             const mem = GCP.MEMORY[id];
             const pic = art(id);
-            return `<div class="sp-loot${mem.rare ? " rare" : ""}"><span class="sp-it">${pic ? `<img src="${pic}" alt="">` : mem.icon}</span><span class="sp-itn">${esc(shortName(mem.label))}</span></div>`;
+            return `<span class="sp-loot${mem.rare ? " rare" : ""}" title="${esc(mem.label)}">${pic ? `<img src="${pic}" alt="">` : mem.icon}</span>`;
         }).join("");
 
         const badges = GCP.PASSPORT_BADGES.map((b, i) => {
             const got = m.badges.includes(b.id);
             if (b.secret && !got) return `<div class="sp-bw q"><span class="sp-seal">?</span><span class="sp-bn">গোপন সিল</span></div>`;
-            if (!got) return `<div class="sp-bw off"><span class="sp-seal">${b.icon}</span><span class="sp-bn">🔒 ${esc(b.name)}</span></div>`;
-            return `<div class="sp-bw${b.secret ? " gold" : ""}" style="--k:${ink(i)}"><span class="sp-seal">${b.icon}</span><span class="sp-bn">${esc(b.name)}</span></div>`;
+            if (!got) return `<div class="sp-bw off"><span class="sp-seal"><i>${b.icon}</i></span><span class="sp-bn">${esc(b.name)}</span></div>`;
+            return `<div class="sp-bw${b.secret ? " gold" : ""}" style="--k:${ink(i + 1)}"><span class="sp-seal">${b.icon}</span><span class="sp-bn">${esc(b.name)}</span></div>`;
         }).join("");
 
         const mix = m.mix.length ? m.mix : [{ place: m.top, pct: 100 }];
         const bar = mix.map((c) => `<i style="width:${c.pct}%;background:${C[c.place].color}"></i>`).join("");
-        const legend = mix.map((c) => `<span style="--c:${C[c.place].color}">${esc(C[c.place].name)} ${bn(c.pct)}%</span>`).join("");
+        const others = mix.filter((c) => c.place !== m.top).slice(0, 2).map((c) => `${esc(C[c.place].name)} ${bn(c.pct)}%`).join(" · ");
+        const topPct = (mix.find((c) => c.place === m.top) || { pct: 100 }).pct;
         const photo = m.photo
             ? `<img src="${m.photo}" alt="">`
             : `<span class="sp-nophoto"><b>${top.icon}</b>${m.own ? "ছবি লাগাওনি" : ""}</span>`;
@@ -277,64 +279,64 @@ GCP.spread = (function () {
         const era = m.birthYear && GCP.generation ? (GCP.generation.describe(m.birthYear) || {}).label : "";
         const qr = qrImage();
         const line1 = m.played
-            ? `ছোটবেলায় ফিরে গিয়ে ${bn(m.played)}টা খেলা খেলে ফেললাম,<br>${bn(m.memYes)}টা পুরোনো কথা মনে পড়ে গেল!`
-            : `ছোটবেলায় ফিরে গিয়ে<br>${bn(m.memYes)}টা পুরোনো কথা মনে পড়ে গেল!`;
+            ? `ছোটবেলায় ফিরে গিয়ে ${bn(m.played)}টা খেলা খেলে ফেললাম, ${bn(m.memYes)}টা পুরোনো কথা মনে পড়ে গেল!`
+            : `ছোটবেলায় ফিরে গিয়ে ${bn(m.memYes)}টা পুরোনো কথা মনে পড়ে গেল!`;
+        const themes = (GCP.PASSPORT_THEMES || []).map((t) => t.id);
+        const theme = themes.includes(opts.theme) ? opts.theme : "red";
+        themes.forEach((t) => stage.classList.toggle("th-" + t, t === theme));
+        const sign = m.nickname.length > 12 ? m.nickname.split(/\s+/)[0] : m.nickname;
 
         stage.innerHTML = `
         <div class="sp-book">
           <div class="sp-stack l"></div><div class="sp-stack r"></div>
           <section class="sp-pg sp-L">
             <div class="sp-level">${m.level.icon} লেভেল ${bn(m.level.n)}/৪</div>
-            <div class="sp-wm" aria-hidden="true">✦</div>
-            <header class="sp-ph">গণ-শৈশব প্রজাতন্ত্র · শৈশবের পাসপোর্ট<small>CHILDHOOD PASSPORT · ${esc(m.number)}</small></header>
+            <header class="sp-ph"><span>গণ-শৈশব প্রজাতন্ত্র</span><b>শৈশবের পাসপোর্ট</b><small>CHILDHOOD PASSPORT · ${esc(m.number)}</small></header>
             <div class="sp-bio">
-              <div class="sp-photo">${photo}<span class="sp-ring"></span></div>
+              <div class="sp-photo">${photo}<span class="sp-ring2"></span><span class="sp-approved"><i>APPROVED</i><b>অনুমোদিত</b><small>✦ শৈশবে প্রবেশ ✦</small></span></div>
               <div class="sp-fields">
-                <div class="sp-f"><label>ডাকনাম / Name</label><b data-fit="27">${esc(m.nickname)}</b></div>
+                <div class="sp-f"><label>নাম</label><b data-fit="40">${esc(m.nickname)}</b></div>
                 <div class="sp-f"><label>যুগ</label><b data-fit="27">${esc(era || "—")}</b></div>
                 <div class="sp-f"><label>শৈশবের এলাকা</label><b data-fit="27">${esc(m.area || "—")}</b></div>
-                <div class="sp-sign"><span data-fit="38">${esc(m.nickname.length > 12 ? m.nickname.split(/\s+/)[0] : m.nickname)}</span><small>← বাহকের স্বাক্ষর</small></div>
+                <div class="sp-sign"><span data-fit="34">${esc(sign)}</span><small>বাহকের সই</small></div>
               </div>
             </div>
             <div class="sp-ident">
-              <label>শৈশবের পরিচয় (পেশা)</label><span class="sp-rar">${esc(m.rarity)} · ${bn(mix.length)} চরিত্রের মিশেল</span>
               <div class="sp-who">
                 ${charArt ? `<img class="sp-char" src="${charArt}" alt="">` : `<span class="sp-char e">${top.icon}</span>`}
-                <div><h2 data-fit="50">${esc(top.name)}</h2><p>${esc(top.line)}</p></div>
+                <div><label>শৈশবের পরিচয় <span class="sp-rar">${esc(m.rarity)}</span></label><h2 data-fit="50">${esc(top.name)}</h2><p>${esc(top.line)}</p></div>
               </div>
               <div class="sp-mixbar">${bar}</div>
-              <div class="sp-mixleg">${legend}</div>
+              <p class="sp-mixtxt"><b>${bn(topPct)}%</b> ${esc(top.name)}${others ? ` · ${others}` : ""}</p>
             </div>
             <div class="sp-stats">
               <div class="sp-st red">
                 ${GCP.GUIDE ? `<img class="sp-kid" src="${GCP.GUIDE.hello}" alt="">` : ""}
-                <small>বাঁদরামি 🐒</small><b>${bn(m.banor)}%</b>
+                <small>বাঁদরামি</small><b>${bn(m.banor)}%</b>
                 <div class="sp-meter"><i style="width:${Math.max(4, m.banor)}%"></i></div>
-                <p>${m.band.icon} ${esc(m.band.title)}</p>
+                <p>${esc(m.band.title)}</p>
               </div>
               <div class="sp-st"><small>স্মৃতি</small><b>${bn(m.memYes)}<u>/${bn(GCP.MEMORIES.length)}</u></b><p>${bn(m.visited)}টা জায়গা ঘুরেছি</p></div>
               <div class="sp-st"><small>খেলা</small><b>${bn(m.played)}<u>/${bn(GCP.VISAS.length)}</u></b><p>${bn(m.gold)}টা সোনার পদক</p></div>
             </div>
             <div class="sp-roast${roast.adult ? " adult" : ""}">
-              <span class="sp-warn">${roast.adult ? "🔞 বড়দের জন্য!" : "সাবধান!"}</span>
+              <span class="sp-warn">${roast.adult ? "🔞 বড়দের জন্য" : "সাবধান!"}</span>
               <small>ইমিগ্রেশন অফিসারের মন্তব্য</small>
-              <p data-fit="30" data-fit-h="112">“${esc(roast.text)}” ${roast.icon || ""}</p>
+              <p data-fit="31" data-fit-h="118">“${esc(roast.text)}” ${roast.icon || ""}</p>
             </div>
             <div class="sp-entry">
-              <div class="sp-es" style="--k:#2e7d4f"><small>শৈশবে প্রবেশ</small><b>${from}</b></div>
-              <div class="sp-es" style="--k:#8b2e2e"><small>শৈশব থেকে প্রস্থান</small><b>${to}</b></div>
-              <div class="sp-es" style="--k:#1d3f8f"><small>ঘুরে দেখা জায়গা</small><b>${bn(m.visited)}/${bn(GCP.JOURNEY.length)}</b></div>
+              <div class="sp-es" style="--k:var(--teal)"><small>শৈশবে প্রবেশ</small><b>${from}</b></div>
+              <div class="sp-es" style="--k:var(--red)"><small>শৈশব থেকে প্রস্থান</small><b>${to}</b></div>
+              <div class="sp-es" style="--k:var(--navy)"><small>ঘুরে দেখা জায়গা</small><b>${bn(m.visited)}/${bn(GCP.JOURNEY.length)}</b></div>
             </div>
-            <div class="sp-mrz">${mrz(m)}</div>
           </section>
           <div class="sp-spine"></div>
           <section class="sp-pg sp-R">
-            <div class="sp-wm" aria-hidden="true">✦</div>
-            <div class="sp-sh"><h3>ভিসা সিল · আমার খেলা</h3><span>${bn(m.played)}/${bn(GCP.VISAS.length)}</span></div>
+            <div class="sp-sh"><h3>ভিসা সিল · যে খেলাগুলো খেলেছি</h3><span><b>${bn(m.played)}</b>/${bn(GCP.VISAS.length)}</span></div>
             <div class="sp-visas">${visas.join("")}${broom}</div>
             <div class="sp-sh"><h3>শুল্ক ঘোষণা · সাথে এনেছি</h3><span>✦ = দুর্লভ</span></div>
             <div class="sp-loots">${loot}</div>
-            <div class="sp-sh"><h3>বিশেষ অনুমোদনের সিল · ব্যাজ</h3><span>${bn(m.badges.length)}/${bn(GCP.PASSPORT_BADGES.length)}</span></div>
+            <div class="sp-sh"><h3>বিশেষ সিল · ব্যাজ</h3><span><b>${bn(m.badges.length)}</b>/${bn(GCP.PASSPORT_BADGES.length)}</span></div>
             <div class="sp-badges">${badges}</div>
           </section>
         </div>
@@ -345,15 +347,15 @@ GCP.spread = (function () {
           <div class="sp-bt2">
             <h2>${line1}</h2>
             <p>তোমার ছোটবেলায় কী কী লুকিয়ে আছে? একবার ঢুকে দেখো ↓</p>
-            <span class="sp-lnk"><span data-fit="15">${esc(site)}</span></span>
+            <span class="sp-lnk"><span data-fit="16">${esc(site)}</span></span>
           </div>
           <div class="sp-bp">
             <div><small>যাত্রী</small><b data-fit="22">${esc(m.nickname.length > 14 ? m.nickname.split(/\s+/)[0] : m.nickname)}</b></div>
             <div><small>যাত্রাপথ</small><b>এখন ✈ শৈশব</b></div>
-            <div><small>ফ্লাইট</small><b>${esc(m.number)}</b></div>
           </div>
           <div class="sp-gate"><span>গেট</span><b>${m.birthYear ? bn(m.birthYear) : "—"}</b><span>সিট: বাঁদর-${bn(m.banor)}</span></div>
-        </div>`;
+        </div>
+        <div class="sp-grade" aria-hidden="true"></div>`;
         fit(stage);
     }
 

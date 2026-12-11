@@ -41,7 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const rewind = $("rewind");
     const thisYear = new Date().getFullYear();
-    const targetYear = profile && profile.birthYear ? Number(profile.birthYear) + 8 : 1998;
 
     let seen = false;
     try { seen = sessionStorage.getItem("gcp_rewind_seen") === "1"; } catch (e) { /* private mode */ }
@@ -58,19 +57,22 @@ document.addEventListener("DOMContentLoaded", () => {
         root.classList.add("is-rewinding");
         const yearNode = $("rewindYear");
         const textNode = $("rewindText");
-        const from = thisYear;
-        const to = Math.min(targetYear, thisYear - 1);
-        const steps = from - to;
-        const total = 1900;
+        /* the years run back from today to 1960: slowly at first (till 2015),
+           then faster, then slowing down again as they reach 1960 */
+        const KEYS = [[0, thisYear], [1700, 2015], [3100, 1978], [4900, 1960]];
+        const ease = [(k) => k, (k) => k, (k) => 1 - Math.pow(1 - k, 3)];
 
         await wait(450);
         const start = performance.now();
         await new Promise((resolve) => {
             function frame(now) {
-                const t = Math.min(1, (now - start) / total);
-                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                yearNode.textContent = toBangla(Math.round(from - steps * eased));
-                if (t < 1 && !root.classList.contains("is-live")) requestAnimationFrame(frame);
+                const ms = now - start;
+                let i = 0;
+                while (i < KEYS.length - 2 && ms > KEYS[i + 1][0]) i++;
+                const [t0, y0] = KEYS[i], [t1, y1] = KEYS[i + 1];
+                const k = Math.max(0, Math.min(1, (ms - t0) / (t1 - t0)));
+                yearNode.textContent = toBangla(Math.round(y0 + (y1 - y0) * ease[i](k)));
+                if (ms < KEYS[KEYS.length - 1][0] && !root.classList.contains("is-live")) requestAnimationFrame(frame);
                 else resolve();
             }
             requestAnimationFrame(frame);
@@ -277,29 +279,100 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ======================================
     // 6. MIDNIGHT RADIO
-    // A ghost-show style radio (our own sound) plays once, on the
-    // visitor's first touch: browsers allow no sound before that.
+    // The radio plays on every touch of the welcome screen, each time
+    // from the top (browsers allow no sound before the first touch).
     // ======================================
 
+    /* A recorded intro: drop a file named radio-intro (mp3, m4a, ogg, wav or webm)
+       into assets/sounds/ and it plays instead of the built-in sound.
+       No file there → the built-in midnight-radio sound plays. */
+    const RADIO_INTRO_FILES = ["mp3", "m4a", "ogg", "wav", "webm", "aac"].map((x) => `assets/sounds/radio-intro.${x}`);
+    let radioFile = null;                       // the first one that exists, found in the background
+    (async () => {
+        if (!window.fetch) return;
+        for (const url of RADIO_INTRO_FILES) {
+            try {
+                const r = await fetch(url, { method: "HEAD", cache: "no-cache" });
+                const type = r.headers.get("content-type") || "";
+                if (r.ok && !type.includes("html")) { radioFile = url; break; }
+            } catch (e) { /* try the next one */ }
+        }
+        if (radioFile) { radioAudio = new Audio(radioFile); radioAudio.preload = "auto"; radioAudio.addEventListener("ended", radioOff); }
+    })();
+
     const radioBtn = $("wRadio");
-    let radioPlayed = false, radioTimer = 0;
-    function radio() {
+    let radioPlayed = false, radioTimer = 0, radioAudio = null;
+    function radioOff() { radioBtn.classList.remove("on"); }
+    function synthRadio() {
         if (!GCP.sound || !GCP.sound.isSupported()) return;
         if (!GCP.sound.isEnabled()) GCP.sound.setEnabled(true);
-        GCP.sound.play("ghostRadio");
-        radioBtn.classList.add("on");
+        if (GCP.sound.playFresh) GCP.sound.playFresh("ghostRadio");       // cuts the last one, starts from the top
+        else GCP.sound.play("ghostRadio");
         clearTimeout(radioTimer);
-        radioTimer = setTimeout(() => radioBtn.classList.remove("on"), 6200);
+        radioTimer = setTimeout(radioOff, 6200);
     }
-    const firstTouch = (e) => {
-        document.removeEventListener("pointerup", firstTouch, true);
-        document.removeEventListener("keydown", firstTouch, true);
-        if (radioPlayed || (GCP.storage.getSettings() || {}).radioOff) return;
-        if (e.target && e.target.closest && e.target.closest("#startJourney, .w-pass, #passportLink, #wRadio, a")) return;
+    function radio() {
+        markHint();
+        radioBtn.classList.add("on");
+        if (radioAudio) {
+            radioAudio.currentTime = 0;                              // every touch starts it again from the top
+            radioAudio.play().catch(() => synthRadio());
+        } else {
+            synthRadio();
+        }
+    }
+
+    /* a sign that stays on the welcome screen: touch anywhere and the radio plays */
+    const hint = document.createElement("button");
+    hint.type = "button";
+    hint.className = "w-hint";
+    hint.innerHTML = `<span class="w-hint-hand" aria-hidden="true">👆</span><span class="w-hint-radio" aria-hidden="true">📻</span><span><b id="wHintB">যেকোনো জায়গায় ছোঁও</b><small id="wHintS">মাঝরাতের ভূতের রেডিও বেজে উঠবে… 🔊</small></span>`;
+    /* desktop: fit the text block into the space between the header and the strip of names,
+       whatever the screen's height, so nothing is cut off and the strip always shows */
+    const copyBox = document.querySelector(".w-copy"), heroBox = document.querySelector(".w-hero");
+    function fitCopy() {
+        if (!copyBox || !heroBox) return;
+        copyBox.style.zoom = "";
+        if (!window.matchMedia("(min-width: 720px)").matches) return;
+        const avail = heroBox.clientHeight - 12, need = copyBox.offsetHeight;
+        if (need > avail && avail > 0) copyBox.style.zoom = Math.max(0.55, avail / need).toFixed(3);
+    }
+    fitCopy();
+    window.addEventListener("resize", fitCopy);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCopy);
+    setTimeout(fitCopy, 1500);
+
+    /* on a phone it floats at the bottom of the screen; on a desktop it sits just above the strip of names */
+    const ticker = document.querySelector(".w-ticker");
+    function placeHint() {
+        const desk = window.matchMedia("(min-width: 720px)").matches;
+        if (desk && hint.parentNode !== root) root.appendChild(hint);
+        if (!desk && hint.parentNode !== document.body) document.body.appendChild(hint);
+        if (ticker) root.style.setProperty("--ticker-h", ticker.offsetHeight + "px");
+    }
+    placeHint();
+    window.addEventListener("resize", placeHint);
+    /* it comes 1 second after the page opens, even while the years are still running back */
+    setTimeout(() => { if (!root.hidden && !(GCP.storage.getSettings() || {}).radioOff) hint.classList.add("in"); }, 1000);
+    /* once the journey starts (the welcome screen is hidden), the sign goes */
+    new MutationObserver(() => hint.classList.toggle("gone", root.hidden)).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+    function markHint() {
+        if (hint.classList.contains("played")) return;
+        hint.classList.add("played");
+        hint.querySelector("#wHintB").textContent = "আবার ছোঁও, আবার বাজবে";
+        hint.querySelector("#wHintS").textContent = "যেকোনো জায়গায় ছুঁলেই রেডিও শুরু থেকে বাজবে 📻";
+    }
+    const hideHint = () => {};
+    hint.addEventListener("click", () => { radioPlayed = true; radio(); });
+
+    /* every touch on the welcome screen plays it again from the start */
+    const onTouch = (e) => {
+        if (root.hidden || (GCP.storage.getSettings() || {}).radioOff) return;
+        if (e.target && e.target.closest && e.target.closest("#startJourney, .w-pass, #passportLink, #wRadio, .w-hint, a")) return;
         radioPlayed = true;
         radio();
     };
-    document.addEventListener("pointerup", firstTouch, true);
-    document.addEventListener("keydown", firstTouch, true);
+    document.addEventListener("pointerup", onTouch, true);
+    document.addEventListener("keydown", (e) => { if (!radioPlayed && !e.repeat) onTouch(e); }, true);
     if (radioBtn) radioBtn.addEventListener("click", () => { radioPlayed = true; radio(); });
 });

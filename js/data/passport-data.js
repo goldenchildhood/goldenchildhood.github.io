@@ -11,18 +11,18 @@ window.GCP = window.GCP || {};
 
     /* one childhood character per place (CH-01…12 are their paintings) */
     GCP.CHARACTERS = {
-        "school-life":              { name: "পেছনের বেঞ্চের ওস্তাদ", icon: "🪑", art: 1,  color: "#2f6fb3", line: "স্যার বোর্ডে লিখতে শুরু করলেই শুরু হতো আসল ক্লাস।" },
-        "food-tiffin":              { name: "টিফিন চোর",              icon: "🍱", art: 2,  color: "#e08a1e", line: "নিজের টিফিন বাঁচিয়ে অন্যেরটা খাওয়াই ছিল আসল কৌশল।" },
-        "games-sports":             { name: "এলাকার ক্যাপ্টেন",         icon: "🏏", art: 3,  color: "#c8423b", line: "ব্যাট যার, প্রথম ব্যাটিং তার।" },
-        "village-nature":           { name: "পুকুর-গাছের দস্যি",        icon: "🌳", art: 4,  color: "#3e9a5a", line: "কার গাছে কখন আম পাকে, সব মুখস্থ।" },
-        "fashion-lifestyle":        { name: "গুপ্তধনের মালিক",          icon: "🧰", art: 5,  color: "#a5457f", line: "টিনের কৌটায় লুকানো ছিল সাত রাজার ধন।" },
-        "playhouse":                { name: "খেলাঘরের রাঁধুনি",         icon: "🍳", art: 6,  color: "#d0643a", line: "বালির ভাত আর পাতার তরকারিতে পুরো এলাকা দাওয়াত।" },
+        "school-life":              { name: "পেছনের বেঞ্চের ওস্তাদ", icon: "🪑", art: 1,  color: "#22386b", line: "স্যার বোর্ডে লিখতে শুরু করলেই শুরু হতো আসল ক্লাস।" },
+        "food-tiffin":              { name: "টিফিন চোর",              icon: "🍱", art: 2,  color: "#d07a1e", line: "নিজের টিফিন বাঁচিয়ে অন্যেরটা খাওয়াই ছিল আসল কৌশল।" },
+        "games-sports":             { name: "এলাকার ক্যাপ্টেন",         icon: "🏏", art: 3,  color: "#c23b22", line: "ব্যাট যার, প্রথম ব্যাটিং তার।" },
+        "village-nature":           { name: "পুকুর-গাছের দস্যি",        icon: "🌳", art: 4,  color: "#2f7a4a", line: "কার গাছে কখন আম পাকে, সব মুখস্থ।" },
+        "fashion-lifestyle":        { name: "গুপ্তধনের মালিক",          icon: "🧰", art: 5,  color: "#8a3b6a", line: "টিনের কৌটায় লুকানো ছিল সাত রাজার ধন।" },
+        "playhouse":                { name: "খেলাঘরের রাঁধুনি",         icon: "🍳", art: 6,  color: "#c8562e", line: "বালির ভাত আর পাতার তরকারিতে পুরো এলাকা দাওয়াত।" },
         "city-transport":           { name: "এলাকা চষে বেড়ানো শিশু",    icon: "🛺", art: 7,  color: "#8a6a2f", line: "রিকশার পেছনে ঝুলে পুরো এলাকা মুখস্থ।" },
-        "music-entertainment":      { name: "টিভির পোকা",              icon: "📺", art: 8,  color: "#5b4bb0", line: "রিমোট যার হাতে, ঘর তার দখলে।" },
-        "communication-technology": { name: "মিসড কল মাস্টার",          icon: "📱", art: 9,  color: "#1f8a96", line: "এক টাকাও খরচ না করে সারাদিন যোগাযোগ।" },
-        "internet-digital-life":    { name: "সাইবার ক্যাফের হ্যাকার",    icon: "💻", art: 10, color: "#3b5bd0", line: "ঘণ্টায় ২০ টাকা, কিন্তু দুনিয়া হাতের মুঠোয়।" },
-        "electricity-nightlife":    { name: "হারিকেনের কবি",            icon: "🏮", art: 11, color: "#c99a1a", line: "কারেন্ট গেলেই শুরু হতো আসল গল্প।" },
-        "family-festivals":         { name: "নানুবাড়ির আদরের",          icon: "👵", art: 12, color: "#c4466a", line: "নানুবাড়ি গেলে নিয়মকানুন সব ছুটি।" }
+        "music-entertainment":      { name: "টিভির পোকা",              icon: "📺", art: 8,  color: "#4b3d8f", line: "রিমোট যার হাতে, ঘর তার দখলে।" },
+        "communication-technology": { name: "মিসড কল মাস্টার",          icon: "📱", art: 9,  color: "#1f6b6b", line: "এক টাকাও খরচ না করে সারাদিন যোগাযোগ।" },
+        "internet-digital-life":    { name: "সাইবার ক্যাফের হ্যাকার",    icon: "💻", art: 10, color: "#2f55a8", line: "ঘণ্টায় ২০ টাকা, কিন্তু দুনিয়া হাতের মুঠোয়।" },
+        "electricity-nightlife":    { name: "হারিকেনের কবি",            icon: "🏮", art: 11, color: "#b8860b", line: "কারেন্ট গেলেই শুরু হতো আসল গল্প।" },
+        "family-festivals":         { name: "নানুবাড়ির আদরের",          icon: "👵", art: 12, color: "#a83a5a", line: "নানুবাড়ি গেলে নিয়মকানুন সব ছুটি।" }
     };
 
     /* the immigration officer's remark, by top character */
@@ -107,5 +107,13 @@ window.GCP = window.GCP || {};
         { id: "golden", name: "আসল সোনালি শৈশব", icon: "👑", secret: true, test: (m) => m.memoryPct >= 85 }
     ];
 
-    GCP.INKS = ["#1d3f8f", "#8b2e2e", "#2e7d4f", "#6a3d9a"];
+    /* colour themes for the passport: the visitor picks one before saving the picture */
+    GCP.PASSPORT_THEMES = [
+        { id: "red",   name: "লাল মলাট",       sw: ["#7a1d1d", "#1f6b6b"] },
+        { id: "green", name: "সবুজ পাসপোর্ট",   sw: ["#1d4a32", "#5a3a22"] },
+        { id: "blue",  name: "নীল ডায়েরি",      sw: ["#22366a", "#8a4a2a"] },
+        { id: "sepia", name: "পুরোনো ফটো",      sw: ["#5a3a22", "#d9c08a"] },
+        { id: "night", name: "লোডশেডিংয়ের রাত", sw: ["#14182a", "#f0a340"] }
+    ];
+    GCP.INKS = ["#22386b", "#c23b22", "#1f6b6b", "#b8860b", "#7a1d1d"];      // old print inks: navy, vermilion, bottle teal, mustard, maroon
 })();

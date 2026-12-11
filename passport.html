@@ -10,12 +10,12 @@
     <meta property="og:description" content="হারিকেন, BTV, Nokia, টিফিন চুরি… আমি কতটা বাঁদর ছিলাম দেখো, তারপর নিজেরটা বানাও।">
     <meta name="theme-color" content="#2b2118">
 
-    <link rel="stylesheet" href="css/fonts.css?v=9.9">
+    <link rel="stylesheet" href="css/fonts.css?v=10.3">
 
     <link rel="stylesheet" href="css/variables.css?v=8.0">
     <link rel="stylesheet" href="css/scenes.css?v=8.0">
     <link rel="stylesheet" href="css/passport.css?v=9.0">
-    <link rel="stylesheet" href="css/spread.css?v=10.1">
+    <link rel="stylesheet" href="css/spread.css?v=11.8">
 </head>
 
 <body class="pp">
@@ -72,16 +72,42 @@
 
             <p class="pv-note" id="sharedNote" hidden></p>
 
-            <button class="pv-cover" id="cover" type="button" aria-label="পাসপোর্ট খোলো">
-                <span class="pv-cover-top">গণ-শৈশব প্রজাতন্ত্র</span>
-                <span class="pv-cover-emblem" aria-hidden="true">✦</span>
-                <span class="pv-cover-title">শৈশবের পাসপোর্ট</span>
-                <span class="pv-cover-en">CHILDHOOD PASSPORT</span>
-                <span class="pv-cover-name" id="coverName"></span>
-                <span class="pv-cover-tap">খুলতে চাপ দাও ☝</span>
-            </button>
+            <div class="pv-intro" id="intro">
+                <span class="pv-spot" aria-hidden="true"></span>
+                <svg class="pv-cracks" id="cracks" viewBox="0 0 700 120" aria-hidden="true">
+                    <g class="pv-crack-l">
+                        <path d="M190 8 L160 18 L138 14 L112 30 L84 26 L60 44 L30 40 L6 58"/>
+                        <path d="M138 14 L126 -2 L104 -6"/>
+                        <path d="M84 26 L78 48 L58 62"/>
+                        <path d="M160 18 L150 40 L128 52 L118 76"/>
+                    </g>
+                    <g class="pv-crack-r">
+                        <path d="M510 8 L542 20 L566 14 L590 32 L620 28 L642 46 L670 42 L694 60"/>
+                        <path d="M566 14 L578 -2 L600 -4"/>
+                        <path d="M620 28 L626 50 L646 64"/>
+                        <path d="M542 20 L552 42 L574 54 L582 78"/>
+                    </g>
+                </svg>
+                <div class="pv-dust" id="dust" aria-hidden="true"></div>
+                <button class="pv-book3d" id="cover" type="button" aria-label="পাসপোর্ট খোলো">
+                    <span class="pv-shadow" aria-hidden="true"></span>
+                    <span class="pv-pages" aria-hidden="true"></span>
+                    <span class="pv-inside" aria-hidden="true"><b>✦</b><small>শুভ যাত্রা!</small></span>
+                    <span class="pv-cover">
+                        <span class="pv-cover-top">গণ-শৈশব প্রজাতন্ত্র</span>
+                        <span class="pv-cover-emblem" aria-hidden="true">✦</span>
+                        <span class="pv-cover-title">শৈশবের পাসপোর্ট</span>
+                        <span class="pv-cover-en">CHILDHOOD PASSPORT</span>
+                        <span class="pv-cover-name" id="coverName"></span>
+                        <span class="pv-foil" aria-hidden="true"></span>
+                    </span>
+                    <span class="pv-burst" aria-hidden="true"></span>
+                </button>
+                <p class="pv-tap" id="coverTap"><span aria-hidden="true">👆</span> ছুঁয়ে পাসপোর্ট খোলো</p>
+            </div>
 
             <div class="pv-view" id="view" hidden>
+                <button class="pv-back" id="toCover" type="button">← মলাটে ফিরে যাও</button>
                 <div class="pv-modes" id="modes" hidden>
                     <button type="button" class="on" data-mode="page">📖 পাতা ধরে দেখো</button>
                     <button type="button" data-mode="whole">🖼️ পুরো ছবি</button>
@@ -100,8 +126,10 @@
             </div>
 
             <div class="pv-actions" id="actions" hidden>
-                <button class="pv-btn gold" id="downloadBtn" type="button">⬇ ছবি নামাও</button>
+                <button class="pv-btn gold" id="downloadBtn" type="button">🖼️ ছবি নামাও</button>
+                <button class="pv-btn gold" id="videoBtn" type="button">🎬 ভিডিও নামাও</button>
                 <button class="pv-btn" id="shareBtn" type="button">↗ বন্ধুদের পাঠাও</button>
+                <div class="pv-themes" id="themes" hidden></div>
                 <label class="pv-adult" id="adultRow" hidden>
                     <input type="checkbox" id="adultToggle">
                     <span><b>🔞 বড়দের রসিকতা</b><small>অফিসারের মন্তব্যে একটু দুষ্টু লাইন বসবে</small></span>
@@ -114,6 +142,18 @@
 
     </main>
 
+    <div class="pv-rec" id="rec" hidden>
+        <div class="pv-rec-box">
+            <p class="pv-rec-h" id="recTitle">🎬 তোমার ভিডিও তৈরি হচ্ছে…</p>
+            <div class="pv-rec-frame" id="recFrame"></div>
+            <div class="pv-rec-bar"><i id="recBar"></i></div>
+            <div class="pv-rec-actions" id="recActions" hidden>
+                <button class="pv-btn gold" id="recShare" type="button">↗ পাঠাও</button>
+                <button class="pv-btn ghost" id="recClose" type="button">বন্ধ করো</button>
+            </div>
+        </div>
+    </div>
+
     <div class="pv-toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="js/config.js?v=9.9"></script>
@@ -124,14 +164,15 @@
     <script src="js/data/memories.js?v=9.9"></script>
     <script src="js/data/art.js?v=9.9"></script>
     <script src="js/data/tiers.js?v=9.0"></script>
-    <script src="js/data/passport-data.js?v=9.9"></script>
+    <script src="js/data/passport-data.js?v=10.9"></script>
     <script src="js/utils/helpers.js?v=9.0"></script>
     <script src="js/modules/storage.js?v=9.0"></script>
     <script src="js/modules/generation.js?v=9.0"></script>
     <script src="js/modules/scoring.js?v=9.0"></script>
-    <script src="js/modules/sound.js?v=10.0"></script>
+    <script src="js/modules/sound.js?v=12.0"></script>
     <script src="js/modules/photo-upload.js?v=9.0"></script>
-    <script src="js/modules/spread.js?v=10.1"></script>
-    <script src="js/modules/passport.js?v=10.1"></script>
+    <script src="js/modules/spread.js?v=11.7"></script>
+    <script src="js/modules/passport-video.js?v=12.0"></script>
+    <script src="js/modules/passport.js?v=12.0"></script>
 </body>
 </html>

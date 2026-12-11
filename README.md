@@ -43,7 +43,7 @@ An interactive Bengali web experience. You spend one day back in a Bangladeshi c
   - Recorded effects are CC0 recordings from Freesound; the list is in [`docs/sound-credits.md`](docs/sound-credits.md).
   - Everything else is synthesised in code with the Web Audio API.
   - The welcome radio is our own sound in the style of the old late-night ghost shows. It uses no real jingle, voice or recording.
-- **Fonts:** Hind Siliguri, Noto Serif Bengali, Atma, Cinzel and VT323 are self-hosted from Fontsource (SIL Open Font License), so the downloaded image keeps its Bangla type.
+- **Fonts:** Hind Siliguri, Baloo Da 2, Noto Serif Bengali, Atma, Cinzel and VT323 are self-hosted from Fontsource (SIL Open Font License), so the downloaded image keeps its Bangla type.
 
 ## Tech stack
 
