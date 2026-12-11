@@ -9,7 +9,7 @@ GCP.storage = (function () {
 
     const KEYS = {
         profile: "gcp_user_profile",
-        journey: "gcp_journey_v2",
+        journey: "gcp_journey_v3",
         photo: "gcp_passport_photo",
         settings: "gcp_settings",
         legacyAnswers: "gcp_quiz_answers"
@@ -36,7 +36,7 @@ GCP.storage = (function () {
     }
 
     function emptyJourney() {
-        return { answers: {}, position: 0, deepDive: {}, finished: false };
+        return { answers: {}, position: 0, deepDive: {}, finished: false, games: {}, treasure: [], visited: [] };
     }
 
     /* Old quiz stored { id: { value, memory } } — keep those answers */
@@ -61,8 +61,13 @@ GCP.storage = (function () {
 
         getJourney() {
             const journey = read(KEYS.journey, null);
-            if (journey && journey.answers) return journey;
-            return migrateLegacy(emptyJourney());
+            if (journey && journey.answers) {
+                journey.games = journey.games || {};
+                journey.treasure = journey.treasure || [];
+                journey.visited = journey.visited || [];
+                return journey;
+            }
+            return emptyJourney();
         },
         saveJourney: (journey) => write(KEYS.journey, journey),
         resetJourney: () => write(KEYS.journey, emptyJourney()),

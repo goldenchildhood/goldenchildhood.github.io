@@ -9,202 +9,39 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atma:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Atma:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=VT323&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/variables.css">
-    <link rel="stylesheet" href="css/journey.css">
-    <link rel="stylesheet" href="css/scenes.css">
-    <link rel="stylesheet" href="css/moments.css">
+    <link rel="stylesheet" href="css/day.css?v=10.1">
 </head>
 
-<body class="journey phase-morning" data-theme="blackboard">
+<body class="day">
 
-    <!-- ===== THE WORLD (sky + landscape change with the time of day) ===== -->
-    <div class="world" aria-hidden="true">
-        <div class="sky"></div>
-        <div class="stars"></div>
-        <div class="sun"></div>
-        <div class="cloud cloud-a"></div>
-        <div class="cloud cloud-b"></div>
-        <div class="fireflies"></div>
+    <div class="d-world" id="world" aria-hidden="true"></div>
+    <div class="d-scenery" id="scenery" aria-hidden="true"></div>
 
-        <svg class="landscape" viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <path class="hill hill-back" d="M0 170 C 180 110 360 150 520 130 C 720 100 860 160 1040 140 C 1200 120 1320 150 1440 130 L1440 320 L0 320 Z"/>
-            <g class="village-silhouette">
-                <path d="M120 175 l40 -32 l40 32 v40 h-80 z"/>
-                <rect x="140" y="190" width="14" height="25" class="window-light"/>
-                <path d="M980 165 l52 -40 l52 40 v52 h-104 z"/>
-                <rect x="1020" y="180" width="18" height="18" class="window-light"/>
-                <path d="M300 220 c -6 -60 10 -90 10 -90 c 0 0 16 30 10 90 z"/>
-                <circle cx="310" cy="120" r="34"/>
-                <path d="M1240 220 c -4 -70 8 -110 8 -110 c 0 0 12 40 8 110 z"/>
-                <circle cx="1248" cy="104" r="40"/>
-                <path d="M760 210 v-70 M760 140 l-34 -22 M760 140 l34 -22 M760 150 l-26 -10 M760 150 l26 -10" class="palm"/>
-            </g>
-            <path class="hill hill-front" d="M0 230 C 240 200 420 250 640 225 C 860 200 1040 250 1240 228 C 1340 218 1400 225 1440 220 L1440 320 L0 320 Z"/>
-        </svg>
-    </div>
-
-    <!-- the memory scene fills the whole page behind the question -->
-    <div class="j-fullscene" id="fullScene" aria-hidden="false">
-        <div class="sc" data-layer="a" hidden></div>
-        <div class="sc" data-layer="b" hidden></div>
-    </div>
-
-    <!-- lantern darkness for the load-shedding night -->
-    <div class="darkness" aria-hidden="true"></div>
-
-    <!-- ===== HEADER ===== -->
-    <header class="j-header">
-        <a class="j-brand" href="index.html" title="শুরুর পাতায় ফেরো">
-            <span class="j-brand-mark">✦</span>
-            <span>
-                <strong>Golden Childhood</strong>
-                <small>শৈশবের একটা দিন</small>
-            </span>
-        </a>
-
-        <div class="j-clock" id="clock">
-            <span class="j-clock-phase" id="clockPhase">সকাল</span>
-            <span class="j-clock-place" id="clockPlace">স্কুলের মাঠ</span>
-        </div>
-
-        <button class="j-sound" id="soundToggle" type="button" aria-pressed="false" title="শব্দ চালু/বন্ধ">
-            <span class="j-sound-icon">🔇</span>
-            <span class="j-sound-label">শব্দ বন্ধ</span>
-        </button>
+    <header class="d-head">
+        <a class="d-brand" href="index.html" title="শুরুর পাতায় ফেরো">✦ <span>Golden Childhood</span></a>
+        <div class="d-progress" id="progress" aria-label="কতদূর এলে"></div>
+        <button class="d-sound" id="soundToggle" type="button" aria-pressed="false">🔇 শব্দ বন্ধ</button>
     </header>
 
-    <!-- ===== MAP OF THE NEIGHBOURHOOD ===== -->
-    <nav class="j-map" id="map" aria-label="পাড়ার ম্যাপ">
-        <div class="j-map-track" id="mapTrack">
-            <svg class="j-map-path" preserveAspectRatio="none" viewBox="0 0 1000 60"><path d="M0 40 C 80 10 160 55 250 32 C 340 10 420 52 500 30 C 590 8 670 54 750 32 C 840 10 920 50 1000 30"/></svg>
-            <ol class="j-stops" id="mapStops"></ol>
-            <div class="j-walker" id="walker">
-                <img src="assets/images/decorations/child-small/walk-01.webp" alt="" id="walkerImg" draggable="false">
-                <span class="j-walker-shadow"></span>
-            </div>
-        </div>
-    </nav>
+    <main id="stage" aria-live="polite"></main>
 
-    <!-- ===== STAGE ===== -->
-    <main class="j-stage" id="stage">
+    <div class="d-toast" id="toast" role="status" hidden></div>
 
-        <!-- 1. Start of the day -->
-        <section class="j-screen j-intro" id="introScreen" hidden>
-            <span class="j-eyebrow">CHAPTER 02 · শৈশবের একটা দিন</span>
-            <h1 id="introTitle">শুভ সকাল!</h1>
-            <p id="introText">আজ আবার সেই দিনটা ফিরে আসবে। স্কুলের ঘণ্টা থেকে লোডশেডিংয়ের রাত পর্যন্ত — পুরো পাড়া ঘুরে দেখবে।</p>
-            <ul class="j-intro-facts">
-                <li><strong>১২</strong><span>টা জায়গা</span></li>
-                <li><strong>৩৬</strong><span>টা স্মৃতি</span></li>
-                <li><strong>~৮</strong><span>মিনিট</span></li>
-            </ul>
-            <div class="j-intro-actions">
-                <button class="j-btn j-btn-primary" id="startWithSound" type="button">🔊 শব্দসহ শৈশবে ঢোকো</button>
-                <button class="j-btn j-btn-ghost" id="startSilent" type="button">শব্দ ছাড়া চলো</button>
-            </div>
-            <p class="j-hint">হেডফোন থাকলে আরও ভালো লাগবে 🎧</p>
-        </section>
-
-        <!-- 2. Arriving at a place -->
-        <section class="j-screen j-entry" id="entryScreen" hidden>
-            <div class="j-entry-visual" id="entryVisual"></div>
-            <p class="j-entry-place" id="entryPlace"></p>
-            <h2 class="j-entry-line" id="entryLine"></h2>
-            <p class="j-entry-sub" id="entrySub"></p>
-            <button class="j-btn j-btn-primary j-entry-action" id="entryAction" type="button"></button>
-        </section>
-
-        <!-- 2b. A hands-on moment (no question) -->
-        <section class="j-screen j-moment" id="momentScreen" hidden>
-            <p class="j-entry-place" id="momentPlace"></p>
-            <h2 class="j-moment-title" id="momentTitle"></h2>
-            <p class="j-moment-sub" id="momentSub"></p>
-            <div class="mo" id="momentArea"></div>
-        </section>
-
-        <!-- 3. A memory card -->
-        <article class="j-screen j-card" id="card" hidden>
-            <div class="j-card-frame">
-                <header class="j-card-top">
-                    <span class="j-card-place" id="cardPlace"></span>
-                    <span class="j-card-count" id="cardCount"></span>
-                </header>
-
-                <div class="j-card-sticker" id="cardSticker" aria-hidden="true"></div>
-
-
-                <h2 class="j-card-question" id="cardQuestion"></h2>
-                <p class="j-card-helper" id="cardHelper"></p>
-
-                <div class="j-options" id="cardOptions" role="radiogroup"></div>
-
-                <div class="j-story" id="story">
-                    <button class="j-story-toggle" id="storyToggle" type="button">
-                        ✎ এটা নিয়ে কোনো গল্প আছে? <small>(ইচ্ছা হলে লেখো)</small>
-                    </button>
-                    <div class="j-story-paper" id="storyPaper" hidden>
-                        <textarea id="storyText" maxlength="400" rows="3"
-                                  placeholder="যেমন: একবার কারেন্ট গেলে আমরা সবাই ছাদে উঠে…"></textarea>
-                        <small id="storyCount">০ / ৪০০</small>
-                    </div>
-                </div>
-
-                <footer class="j-card-nav">
-                    <button class="j-btn j-btn-ghost" id="backButton" type="button">← আগের</button>
-                    <button class="j-btn j-btn-primary" id="nextButton" type="button" disabled>পরের স্মৃতি →</button>
-                </footer>
-            </div>
-        </article>
-
-        <!-- 4. "Go deeper?" -->
-        <section class="j-screen j-offer" id="offerScreen" hidden>
-            <div class="j-offer-stamp" id="offerStamp"></div>
-            <h2 id="offerTitle"></h2>
-            <p id="offerText"></p>
-            <div class="j-intro-actions">
-                <button class="j-btn j-btn-ghost" id="offerDeeper" type="button"></button>
-                <button class="j-btn j-btn-primary" id="offerContinue" type="button">সামনে এগোই →</button>
-            </div>
-        </section>
-
-        <!-- 5. End of the day -->
-        <section class="j-screen j-finale" id="finaleScreen" hidden>
-            <div class="j-finale-house" aria-hidden="true">
-                <div class="j-finale-roof"></div>
-                <div class="j-finale-wall"><span class="j-finale-window"></span><span class="j-finale-door"></span></div>
-            </div>
-            <span class="j-eyebrow">দিন শেষ</span>
-            <h2 id="finaleTitle">বাসায় ফিরেছ।</h2>
-            <p id="finaleText"></p>
-            <div class="j-intro-actions">
-                <button class="j-btn j-btn-ghost" id="finaleReview" type="button">↶ উত্তরগুলো দেখি</button>
-                <a class="j-btn j-btn-primary" href="passport.html">আমার পাসপোর্ট বানাও ✦</a>
-            </div>
-        </section>
-    </main>
-
-    <!-- flying paper plane (saved memory) -->
-    <div class="j-plane" id="plane" aria-hidden="true">✉</div>
-
-    <!-- "আম্মুর ডাক" -->
-    <div class="j-toast" id="toast" role="status" aria-live="polite" hidden>
-        <span class="j-toast-face">👩</span>
-        <span class="j-toast-text" id="toastText"></span>
-    </div>
-
-    <script src="js/data/questions.js"></script>
-    <script src="js/data/categories.js"></script>
-    <script src="js/data/journey.js"></script>
-    <script src="js/data/scenes.js"></script>
-    <script src="js/data/moments.js"></script>
-    <script src="js/utils/helpers.js"></script>
-    <script src="js/modules/storage.js"></script>
-    <script src="js/modules/generation.js"></script>
-    <script src="js/modules/sound.js"></script>
-    <script src="js/modules/scene.js"></script>
-    <script src="js/modules/moments.js"></script>
-    <script src="js/modules/quiz.js"></script>
+    <script src="js/data/journey.js?v=9.5"></script>
+    <script src="js/data/memories.js?v=9.9"></script>
+    <script src="js/data/art.js?v=9.9"></script>
+    <script src="js/utils/helpers.js?v=9.5"></script>
+    <script src="js/modules/storage.js?v=9.5"></script>
+    <script src="js/modules/generation.js?v=9.5"></script>
+    <script src="js/modules/sound.js?v=10.0"></script>
+    <script src="js/modules/games.js?v=9.5"></script>
+    <script src="js/modules/field.js?v=9.9"></script>
+    <script src="js/modules/games-school.js?v=9.9"></script>
+    <script src="js/modules/games-street.js?v=10.0"></script>
+    <script src="js/modules/games-home.js?v=9.9"></script>
+    <script src="js/modules/scene-extras.js?v=9.9"></script>
+    <script src="js/modules/day.js?v=10.1"></script>
 </body>
 </html>

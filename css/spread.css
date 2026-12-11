@@ -1,0 +1,280 @@
+/* ==========================================
+   GOLDEN CHILDHOOD PASSPORT
+   THE OPEN PASSPORT — a 1310 × 1110 stage (landscape: the open book, the boarding pass beside it)
+   (the same box is shown on screen and saved
+   as the share picture)
+========================================== */
+
+.sp-stage {
+    position: relative; width: 1310px; height: 1110px; overflow: hidden;
+    font-family: "Hind Siliguri", sans-serif; color: #2c2418; text-align: left;
+    background:
+        radial-gradient(60% 40% at 50% 0%, rgba(255, 214, 140, .22), transparent 70%),
+        radial-gradient(120% 80% at 50% 35%, #24473c, #13261f 70%, #0b1712);
+}
+.sp-stage *, .sp-stage *::before, .sp-stage *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.sp-stage img { display: block; }
+.sp-capturing * { animation: none !important; transition: none !important; }
+
+/* ---------- the book ---------- */
+.sp-book {
+    position: absolute; left: 24px; top: 26px; width: 1032px; height: 1060px; border-radius: 26px;
+    background:
+        radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, .08), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 6px),
+        linear-gradient(135deg, #6e2424, #4a1616 60%, #3a1010);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(255, 210, 150, .15);
+}
+.sp-book::before {
+    content: ""; position: absolute; inset: 6px; border-radius: 22px; pointer-events: none;
+    border: 2px dashed rgba(236, 196, 120, .45);
+}
+.sp-stack { position: absolute; top: 16px; bottom: 8px; width: 510px; background: #e9d8b2;
+    box-shadow: 0 2px 0 #d8c296, 0 4px 0 #e9d8b2, 0 6px 0 #d8c296, 0 8px 0 #e3cfa6; }
+.sp-stack.l { left: 10px; border-radius: 16px 4px 4px 16px; }
+.sp-stack.r { right: 10px; border-radius: 4px 16px 16px 4px; }
+
+.sp-pg {
+    position: absolute; top: 12px; bottom: 12px; width: 500px; padding: 22px 22px 16px; overflow: hidden;
+    background-color: #f6ead0; display: flex; flex-direction: column; justify-content: space-between;
+}
+.sp-pg > * { flex: none; }
+.sp-L {
+    left: 14px; padding-right: 30px; border-radius: 16px 4px 4px 16px;
+    background-image:
+        linear-gradient(90deg, rgba(0, 0, 0, .05), transparent 12%),
+        repeating-radial-gradient(circle at 20% 110%, rgba(120, 90, 40, .07) 0 1px, transparent 1px 14px),
+        radial-gradient(120% 90% at 40% 30%, #fcf5e2, #f0e0bb 75%, #e4cd9f);
+}
+.sp-R {
+    right: 14px; padding-left: 32px; border-radius: 4px 16px 16px 4px;
+    background-image:
+        linear-gradient(270deg, rgba(0, 0, 0, .05), transparent 12%),
+        repeating-radial-gradient(circle at 80% 110%, rgba(120, 90, 40, .07) 0 1px, transparent 1px 14px),
+        radial-gradient(120% 90% at 60% 30%, #fcf5e2, #f0e0bb 75%, #e4cd9f);
+}
+.sp-L::after, .sp-R::after { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; pointer-events: none; }
+.sp-L::after { right: 0; background: linear-gradient(90deg, transparent, rgba(90, 60, 25, .10) 45%, rgba(60, 35, 10, .38)); }
+.sp-R::after { left: 0; background: linear-gradient(270deg, transparent, rgba(90, 60, 25, .10) 45%, rgba(60, 35, 10, .38)); }
+.sp-wm { position: absolute !important; left: 50%; top: 52%; transform: translate(-50%, -50%); font: 700 420px "Cinzel", serif; color: rgba(150, 110, 50, .06); pointer-events: none; }
+.sp-spine { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; z-index: 3; border-radius: 4px;
+    background: linear-gradient(90deg, #2a0c0c, #5e1d1d, #2a0c0c); }
+.sp-ribbon { position: absolute; left: 540px; top: 18px; width: 18px; height: 1082px; margin-left: -9px; z-index: 4; opacity: .95;
+    background: linear-gradient(90deg, #8a6a1c, #e3bf5a, #8a6a1c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 97.6%, 0 100%); box-shadow: 2px 0 6px rgba(0, 0, 0, .3); }
+
+/* ---------- left page ---------- */
+.sp-level { position: absolute !important; left: -46px; top: 22px; transform: rotate(-38deg); z-index: 2;
+    background: linear-gradient(90deg, #6e2424, #c4544a, #6e2424); color: #fff3e6; font: 700 14px "Hind Siliguri"; padding: 4px 52px; }
+.sp-ph { position: relative; text-align: center; font: 700 20px "Noto Serif Bengali", serif; color: #6b2b2b; }
+.sp-ph small { display: block; font: 600 12px "Cinzel", serif; letter-spacing: .22em; color: #8a7650; }
+.sp-bio { position: relative; display: flex; gap: 16px; margin-top: 12px; }
+.sp-photo { position: relative; width: 170px; height: 218px; flex: none; border: 5px solid #fff; transform: rotate(-2deg);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .25); background: linear-gradient(135deg, #d9c9a3, #b89f6f); }
+.sp-photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.18) saturate(.95); }
+.sp-nophoto { display: grid; place-items: center; align-content: center; height: 100%; color: #6a5638; font-size: 14px; gap: 6px; text-align: center; }
+.sp-nophoto b { font-size: 56px; }
+.sp-ring { position: absolute; right: -26px; bottom: -22px; width: 96px; height: 96px; border-radius: 50%;
+    border: 4px solid rgba(110, 40, 40, .45); background: radial-gradient(circle, transparent 55%, rgba(110, 40, 40, .1) 56%); }
+.sp-fields { flex: 1; min-width: 0; }
+.sp-f { border-bottom: 1.5px dotted #a8926a; padding: 1px 0 3px; }
+.sp-f label { display: block; font-size: 14px; color: #7a6648; }
+.sp-f b { display: block; font: 600 27px "Noto Serif Bengali", serif; color: #1d2f5c; line-height: 1.25; white-space: nowrap; }
+.sp-sign { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; transform: rotate(-4deg); }
+.sp-sign span { font: 600 38px "Atma"; color: #1d3f8f; white-space: nowrap; max-width: 200px; overflow: hidden; }
+.sp-sign small { font: 500 11px "Hind Siliguri"; color: #7a6648; white-space: nowrap; }
+
+.sp-ident { position: relative; margin-top: 0; border: 2.5px solid #6b2b2b; border-radius: 12px; padding: 8px 12px 10px; background: rgba(255, 255, 255, .45); }
+.sp-ident > label { font: 700 12px "Hind Siliguri"; color: #6b2b2b; }
+.sp-rar { position: absolute; right: 8px; top: 7px; background: linear-gradient(90deg, #f1dc9a, #fffaf0, #f1dc9a); border: 1.5px solid #b48a2c;
+    font: 700 12px "Hind Siliguri"; color: #5a3d0c; padding: 0 8px; border-radius: 12px; }
+.sp-who { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.sp-char { width: 92px; height: 92px; flex: none; border-radius: 50%; object-fit: cover; border: 3px solid #6b2b2b; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); background: #fff; }
+.sp-char.e { display: grid; place-items: center; font-size: 52px; }
+.sp-who > div { min-width: 0; flex: 1; }
+.sp-ident h2 { font: 700 50px "Atma"; color: #6b2b2b; line-height: 1.05; white-space: nowrap; }
+.sp-ident p { font-size: 17px; line-height: 1.3; color: #4a3d2a; }
+.sp-mixbar { display: flex; height: 16px; border-radius: 7px; overflow: hidden; margin-top: 8px; border: 1.5px solid #4a3d2a; }
+.sp-mixbar i { display: block; height: 100%; }
+.sp-mixleg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 15px; margin-top: 4px; color: #3a2f20; }
+.sp-mixleg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-mixleg span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; background: var(--c); }
+
+.sp-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.sp-st { position: relative; border: 2px solid #c9b07a; border-radius: 12px; padding: 9px 10px; background: rgba(255, 255, 255, .38); min-width: 0; }
+.sp-st small { font-size: 15px; color: #7a6648; display: block; }
+.sp-st b { font: 700 48px "Atma"; line-height: 1; color: #1d2f5c; }
+.sp-st b u { text-decoration: none; font-size: 17px; color: #6a5638; }
+.sp-st p { font-size: 14.5px; color: #4a3d2a; white-space: nowrap; }
+.sp-st.red { border-color: #c0392b; background: rgba(255, 236, 220, .5); }
+.sp-st.red b { color: #c0392b; }
+.sp-kid { position: absolute; right: -6px; top: -18px; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 3px solid #c0392b; background: #fff8ea; transform: rotate(8deg); }
+.sp-meter { height: 8px; border-radius: 5px; background: rgba(0, 0, 0, .1); margin: 3px 0; overflow: hidden; }
+.sp-meter i { display: block; height: 100%; background: linear-gradient(90deg, #f39c12, #c0392b); }
+
+.sp-roast { position: relative; margin-top: 4px; border: 2px dashed #1d3f8f; border-radius: 12px; padding: 8px 12px 10px; background: rgba(255, 255, 255, .25); }
+.sp-roast small { font: 700 14px "Hind Siliguri"; color: #7a6648; }
+.sp-roast p { font: 500 30px "Atma"; color: #1d3f8f; line-height: 1.22; transform: rotate(-1deg); }
+.sp-roast.adult { border-color: #8b2e6a; }
+.sp-roast.adult p { color: #8b2e6a; }
+.sp-warn { position: absolute; right: 8px; top: -13px; transform: rotate(8deg); border: 2.5px solid #c0392b; color: #c0392b; background: #fbf3df;
+    font: 700 13px "Hind Siliguri"; padding: 1px 8px; border-radius: 5px; }
+
+.sp-entry { display: flex; gap: 12px; justify-content: space-between; }
+.sp-es { flex: 1; border: 3px double var(--k); color: var(--k); border-radius: 10px; text-align: center; padding: 6px 4px; transform: rotate(-3deg); opacity: .9;
+    background: radial-gradient(circle, transparent 60%, rgba(0, 0, 0, .03)); }
+.sp-es:nth-child(2) { transform: rotate(4deg); }
+.sp-es:nth-child(3) { transform: rotate(-1.5deg); }
+.sp-es small { display: block; font: 700 13px "Hind Siliguri"; white-space: nowrap; }
+.sp-es b { font: 700 32px "Atma"; line-height: 1.1; }
+.sp-mrz { position: relative; font: 400 19px "VT323", monospace; letter-spacing: .03em; color: #3b3226;
+    line-height: 1; white-space: nowrap; overflow: hidden; opacity: .75; }
+
+/* ---------- right page ---------- */
+.sp-sh { position: relative; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: -10px; }
+.sp-sh h3 { font: 700 20px "Noto Serif Bengali", serif; color: #6b2b2b; }
+.sp-sh span { font: 600 15px "Hind Siliguri"; color: #7a6648; }
+.sp-visas { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 7px; }
+.sp-visa { position: relative; display: flex; align-items: center; gap: 6px; height: 64px; padding: 4px 6px; min-width: 0;
+    border: 2px solid var(--k, #1d3f8f); border-radius: 10px; background: rgba(255, 255, 255, .4); }
+.sp-visa > i { font-style: normal; font-size: 28px; flex: none; width: 38px; text-align: center; }
+.sp-visa > img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.sp-visa > div { min-width: 0; }
+.sp-visa b { display: block; font: 700 14.5px "Hind Siliguri"; line-height: 1.1; color: #2c2418; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-visa small { display: block; font: 700 15px "Atma"; color: var(--k, #1d3f8f); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-visa em { position: absolute; top: -8px; right: -4px; font-style: normal; font-size: 17px; }
+.sp-visa.off { --k: #b0a080; border-style: dashed; background: transparent; opacity: .58; }
+.sp-visa.off > img, .sp-visa.off > i { filter: grayscale(1); opacity: .7; }
+.sp-visa.fun { --k: #c0392b; background: rgba(192, 57, 43, .09); }
+
+.sp-loots { position: relative; display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.sp-loot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.sp-it { position: relative; display: grid; place-items: center; width: 100%; height: 56px; border-radius: 9px; background: #fff8e6; border: 1.5px solid #e2d4b0; font-size: 26px; }
+.sp-it img { width: 48px; height: 48px; object-fit: contain; }
+.sp-loot.rare .sp-it { border-color: #e0b03c; box-shadow: 0 0 0 2px #f6d77a, 0 0 8px rgba(224, 176, 60, .6); }
+.sp-loot.rare .sp-it::after { content: "✦"; position: absolute; top: -7px; right: -1px; font-size: 13px; color: #c98a00; }
+.sp-loot.empty .sp-it { border-style: dashed; background: transparent; }
+.sp-itn { display: block; width: 100%; font: 600 10.5px "Hind Siliguri"; color: #5a4a33; text-align: center; line-height: 1.1; margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sp-badges { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px 4px; }
+.sp-bw { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.sp-seal { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; font-size: 21px;
+    border: 2.5px solid var(--k, #1d3f8f); background: radial-gradient(circle, rgba(255, 255, 255, .7) 55%, rgba(255, 255, 255, .2) 56%);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6), inset 0 0 0 4.5px var(--k, #1d3f8f); }
+.sp-bn { font: 700 11px "Hind Siliguri"; line-height: 1.12; text-align: center; color: #2c2418; margin-top: 3px; max-height: 25px; overflow: hidden; }
+.sp-bw.off .sp-seal { --k: #b0a080; border-style: dashed; opacity: .5; filter: grayscale(1); box-shadow: none; }
+.sp-bw.off .sp-bn { color: #a8987a; }
+.sp-bw.q .sp-seal { --k: #7b4bc4; font: 700 22px "Atma"; color: #7b4bc4; border-style: dotted; box-shadow: none; }
+.sp-bw.q .sp-bn { color: #7b4bc4; }
+.sp-bw.gold .sp-seal { --k: #b8860b; background: radial-gradient(circle, #fff3c4 55%, #f1cf6b 56%); }
+
+/* ---------- boarding pass: a tall ticket beside the book ---------- */
+.sp-board { position: absolute; left: 1076px; top: 26px; width: 210px; height: 1060px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding: 26px 16px 0; text-align: center; border-radius: 16px; background: linear-gradient(180deg, #ffe7a6, #e9bd57); box-shadow: 0 16px 30px rgba(0, 0, 0, .5); }
+.sp-board::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 168px; border-top: 3px dashed rgba(58, 36, 12, .4); }
+.sp-board::before { content: ""; position: absolute; left: -10px; bottom: 158px; width: 20px; height: 20px; border-radius: 50%; background: #13261f;
+    box-shadow: 210px 0 0 #13261f; }
+.sp-bt small { display: block; font: 700 13px "Cinzel", serif; letter-spacing: .14em; color: #6a4a1c; line-height: 1.5; }
+.sp-bt small i { display: block; font: 700 16px "Hind Siliguri", sans-serif; font-style: normal; letter-spacing: 0; color: #3a240c; }
+.sp-qr { width: 172px; height: 172px; flex: none; padding: 8px; background: #fff; border-radius: 10px; }
+.sp-qr img { width: 100%; height: 100%; image-rendering: pixelated; }
+.sp-bt2 { min-width: 0; width: 100%; }
+.sp-bt2 h2 { font: 700 25px "Atma"; color: #3a240c; line-height: 1.28; }
+.sp-bt2 p { font: 600 17px/1.45 "Hind Siliguri"; color: #3a240c; margin-top: 12px; }
+.sp-lnk { display: block; margin-top: 14px; background: #3a240c; color: #ffe39a; font: 700 15px "Hind Siliguri"; padding: 6px 6px; border-radius: 8px; line-height: 1.25; overflow: hidden; }
+.sp-lnk span { display: inline-block; white-space: nowrap; }
+.sp-bp { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.sp-bp div { border-bottom: 1.5px dotted rgba(58, 36, 12, .45); padding-bottom: 4px; min-width: 0; }
+.sp-bp small { display: block; font: 600 12px "Hind Siliguri"; color: #6a4a1c; }
+.sp-bp b { display: block; font: 700 19px "Hind Siliguri"; color: #3a240c; white-space: nowrap; overflow: hidden; }
+.sp-plane { font-size: 40px; line-height: 1; transform: rotate(-30deg); }
+.sp-gate { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; color: #3a240c; }
+.sp-gate b { display: block; font: 700 46px "Atma"; line-height: 1.05; }
+.sp-gate span { display: block; font-size: 15px; font-weight: 600; }
+
+/* ---------- opening animation (screen only) ---------- */
+.sp-anim .sp-es, .sp-anim .sp-visa:not(.off), .sp-anim .sp-bw:not(.off):not(.q) .sp-seal, .sp-anim .sp-warn {
+    animation: spThud .45s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(var(--d, 0) * 1ms);
+}
+@keyframes spThud { 0% { opacity: 0; scale: 1.8; } 60% { opacity: 1; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .sp-anim * { animation: none !important; } }
+
+/* ==========================================
+   THE PASSPORT PAGE AROUND THE STAGE
+========================================== */
+.pp-main:has(.pv:not([hidden])) { width: min(1340px, 100% - 16px); }
+.pv { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 6px 0 40px; perspective: 1400px; }
+.pv-note { margin: 0; max-width: 560px; text-align: center; color: #ffe9bf; font: 600 17px "Hind Siliguri"; background: rgba(0, 0, 0, .25); padding: 10px 16px; border-radius: 14px; }
+
+/* closed cover */
+.pv-cover {
+    position: relative; width: min(330px, 78vw); aspect-ratio: 3 / 4.25; margin-top: 10px; border: 0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 26px 18px; color: #f2d28a;
+    border-radius: 10px 20px 20px 10px; transform-origin: 0 50%; transition: transform .55s cubic-bezier(.4, .1, .3, 1), opacity .55s;
+    background:
+        radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, .1), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 6px),
+        linear-gradient(135deg, #6e2424, #4a1616 60%, #3a1010);
+    box-shadow: inset 10px 0 14px -8px rgba(0, 0, 0, .55), 0 26px 50px rgba(0, 0, 0, .55);
+    animation: pvFloat 3.6s ease-in-out infinite;
+}
+.pv-cover::before { content: ""; position: absolute; inset: 10px; border: 2px dashed rgba(236, 196, 120, .45); border-radius: 6px 14px 14px 6px; pointer-events: none; }
+.pv-cover-top { font: 700 16px "Noto Serif Bengali", serif; letter-spacing: .04em; }
+.pv-cover-emblem { font: 700 86px "Cinzel", serif; line-height: 1; text-shadow: 0 0 18px rgba(242, 210, 138, .5); }
+.pv-cover-title { font: 700 34px "Atma"; color: #f6dc9c; }
+.pv-cover-en { font: 600 12px "Cinzel", serif; letter-spacing: .3em; }
+.pv-cover-name { font: 600 22px "Atma"; color: #fff1cf; margin-top: 8px; }
+.pv-cover-tap { margin-top: 14px; font: 600 15px "Hind Siliguri"; color: #ffe9bf; animation: pvPulse 1.6s ease-in-out infinite; }
+.pv-cover.opening { transform: rotateY(-105deg); opacity: 0; animation: none; }
+@keyframes pvFloat { 50% { transform: translateY(-6px) rotate(-1deg); } }
+@keyframes pvPulse { 50% { opacity: .45; } }
+
+/* the scaled stage */
+.pv-view { width: 100%; }
+.pv-scroller { width: 100%; overflow: hidden; }
+.pv-scroller.paged { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+.pv-scroller.paged::-webkit-scrollbar { display: none; }
+.pv-scaler { position: relative; margin: 0 auto; }
+.pv-inner { position: absolute; left: 0; top: 0; width: 1310px; height: 1110px; transform-origin: 0 0; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); }
+.pv-snap { position: absolute; top: 0; left: 0; width: var(--half, 50%); height: 10px; scroll-snap-align: start; }
+.pv-snap.r { left: var(--half, 50%); }
+.pv-snap.e { left: var(--end, 100%); }
+
+.pv-modes, .pv-pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 auto 10px; }
+.pv-pager { margin: 10px auto 0; color: #ffe9bf; font: 600 14px "Hind Siliguri"; }
+.pv-modes button, .pv-pager button {
+    min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(255, 233, 191, .5);
+    background: rgba(0, 0, 0, .25); color: #ffe9bf; font: 700 14px "Hind Siliguri"; cursor: pointer;
+}
+.pv-modes button.on { background: #f2d28a; color: #3a240c; border-color: #f2d28a; }
+.pv-pager button:disabled { opacity: .35; cursor: default; }
+
+/* actions */
+.pv-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: 760px; }
+.pv-btn {
+    min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; font: 700 17px "Hind Siliguri"; color: #fff8e8; background: #6e2424;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, .3);
+}
+.pv-btn.gold { background: linear-gradient(135deg, #ffe39a, #e7b84f); color: #3a240c; }
+.pv-btn.ghost { background: transparent; color: #ffe9bf; box-shadow: inset 0 0 0 2px rgba(255, 233, 191, .55); }
+.pv-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.pv-btn:disabled { opacity: .6; cursor: progress; }
+.pv-btn:focus-visible, .pv-modes button:focus-visible, .pv-pager button:focus-visible { outline: 3px solid #f2d28a; outline-offset: 2px; }
+.pv-adult {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 10px; border-radius: 16px; cursor: pointer;
+    background: rgba(139, 46, 106, .25); border: 1.5px solid rgba(255, 170, 220, .4); color: #ffe9f4;
+}
+.pv-adult input { width: 22px; height: 22px; accent-color: #c0397a; }
+.pv-adult b { display: block; font: 700 15px "Hind Siliguri"; }
+.pv-adult small { display: block; font: 500 12.5px "Hind Siliguri"; opacity: .8; }
+.pv-pending { margin: 0; max-width: 560px; text-align: center; color: rgba(255, 233, 191, .8); font: 500 14px "Hind Siliguri"; }
+
+.pv-toast {
+    position: fixed; left: 50%; bottom: 22px; z-index: 50; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: #2b2118; color: #ffe9bf; font: 600 15px "Hind Siliguri"; padding: 11px 18px; border-radius: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, .4);
+    transition: opacity .25s, transform .25s; max-width: calc(100% - 32px); text-align: center;
+}
+.pv-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .pv-cover, .pv-cover-tap { animation: none; } }

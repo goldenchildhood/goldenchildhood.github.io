@@ -132,12 +132,88 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ======================================
+    // 3b. PAINTED PICTURES — a slow crossfade every few
+    //     seconds, each one drifting in a little
+    // ======================================
+
+    const heroes = (GCP.HERO_ART || []).slice();
+    const layers = [$("wPhoto"), $("wPhotoB")];
+    if (heroes.length && layers[0] && layers[1]) {
+        const HOLD = 1500, FADE = 1500;   // a new picture every 3 s
+        let at = 0, top = 0;
+        const loaded = new Set();
+        const preload = (src) => new Promise((ok) => {
+            if (loaded.has(src)) return ok(true);
+            const img = new Image();
+            img.onload = () => { loaded.add(src); ok(true); };
+            img.onerror = () => ok(false);
+            img.src = src;
+        });
+        const focus = GCP.HERO_FOCUS || [];
+        const paint = (layer, src) => {
+            const f = focus[heroes.indexOf(src)] || [74, 45];
+            layer.style.setProperty("--fx", f[0] + "%");
+            layer.style.setProperty("--fy", f[1] + "%");
+            layer.style.backgroundImage = `url("${src}")`;
+            layer.classList.add("has-hero");
+            layer.classList.remove("kb");
+            void layer.offsetWidth;          // restart the slow zoom
+            layer.classList.add("kb");
+        };
+
+        preload(heroes[0]).then((ok) => { if (ok) paint(layers[0], heroes[0]); preload(heroes[1]); });
+
+        const next = async () => {
+            if (document.hidden || root.hidden || !root.classList.contains("is-live")) return;
+            const src = heroes[(at + 1) % heroes.length];
+            if (!(await preload(src))) { at++; return; }
+            at = (at + 1) % heroes.length;
+            const incoming = layers[1 - top], outgoing = layers[top];
+            paint(incoming, src);
+            incoming.style.zIndex = "1"; outgoing.style.zIndex = "0";
+            incoming.classList.add("on");
+            setTimeout(() => outgoing.classList.remove("on"), FADE + 50);
+            top = 1 - top;
+            preload(heroes[(at + 1) % heroes.length]);
+        };
+        if (!reducedMotion()) setInterval(next, HOLD + FADE);
+
+        /* the painting is the picture now: the polaroids would only cover the faces */
+        const pols = $("polaroids");
+        if (pols) pols.hidden = true;
+    }
+
+    // ======================================
+    // 3c. THE PASSPORT YOU GET — just its cover, glowing
+    // ======================================
+
+    const pass = $("wPass");
+    if (pass) {
+        const mine = journey.finished || answered >= 36;
+        if (nickname) $("wPassName").textContent = nickname;
+        pass.addEventListener("click", () => {
+            if (mine) location.href = "passport.html";
+            else $("startJourney").click();
+        });
+    }
+
+    // ======================================
     // 4. POLAROIDS — a new memory every few seconds
     // ======================================
 
     const polaroids = [...document.querySelectorAll(".w-pol")];
-    const pool = Object.keys(GCP.SCENES || {});
-    const favourites = ["M02", "E01", "G04", "T01", "FA03", "C05", "M01", "G07", "V02", "SP01", "I01", "E05"];
+    /* painted stickers, each with a short caption */
+    const PAINTED = [
+        ["M02", "রাত জেগে ভূতের রেডিও"], ["E01", "হারিকেনের আলোয় পড়া"], ["G04", "ঘুড়ি কাটাকাটি"],
+        ["T01", "আব্বুর বাটন ফোন"], ["L11", "বেব্লেড লড়াই"], ["I13", "মোস্তফা খেলতে ১০ টাকা!"],
+        ["V08", "বৃষ্টিতে কাগজের নৌকা"], ["F10", "হাওয়াই মিঠাই"], ["C10", "বায়োস্কোপ"],
+        ["E09", "রাজা-মন্ত্রী-চোর-পুলিশ"], ["S08", "কলম খেলা"], ["L06", "গুপ্তধনের বাক্স"],
+        ["M01", "আলিফ লায়লা"], ["G03", "মার্বেল আর লাটিম"], ["T03", "স্ক্র্যাচ কার্ড"], ["E05", "দেয়ালে হাতের ছায়া"]
+    ].filter(([id]) => GCP.STICKER_ART && GCP.STICKER_ART[id]);
+    const painted = PAINTED.length >= polaroids.length;
+    const pool = painted ? PAINTED.map((x) => x[0]) : Object.keys(GCP.SCENES || {});
+    const favourites = painted ? pool : ["M02", "E01", "G04", "T01", "FA03", "C05", "M01", "G07", "V02", "SP01", "I01", "E05"];
+    const caption = Object.fromEntries(PAINTED);
     const shown = new Set();
 
     function nextId() {
@@ -153,6 +229,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function fill(pol, id) {
         pol.dataset.id = id;
         const box = pol.querySelector(".sc");
+        if (painted) {
+            box.className = "sc w-pol-paper";
+            box.innerHTML = `<img src="${GCP.STICKER_ART[id]}" alt="" decoding="async" draggable="false">`;
+            pol.querySelector("figcaption").textContent = caption[id];
+            return;
+        }
         GCP.scene.render(box, id);
         box.querySelectorAll(".sc-caption, .sc-replay").forEach((n) => n.remove());
         pol.querySelector("figcaption").textContent = GCP.SCENES[id][3].replace(/"/g, "");
@@ -178,6 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pol.addEventListener("click", () => {
             const settings = GCP.storage.getSettings();
             if (settings.sound && !GCP.sound.isEnabled()) GCP.sound.setEnabled(true);
+            if (painted) { pol.classList.remove("wiggle"); void pol.offsetWidth; pol.classList.add("wiggle"); return; }
             GCP.scene.poke(pol.querySelector(".sc"));
         });
     });
@@ -187,8 +270,36 @@ document.addEventListener("DOMContentLoaded", () => {
     // ======================================
 
     const words = ["হারিকেন", "Bhoot FM", "টিফিন চুরি", "লাটিম", "আলিফ লায়লা", "Flexiload", "মার্বেল", "Nokia 1100",
-        "ঘুড়ি কাটাকাটি", "সালামি", "রিকশার ঘণ্টা", "সাইবার ক্যাফে", "জোনাকি", "কাঁচা আম", "লোডশেডিং", "Mostofa Game",
-        "দাদির গল্প", "চিঠি", "ঈদের নতুন জামা", "বৃষ্টিতে কাগজের নৌকা"];
+        "কলম খেলা", "কানামাছি", "সাতচাড়া", "বেব্লেড", "Snake", "মোস্তফা গেম", "বায়োস্কোপ", "দাদির গল্প",
+        "মেমোরি কার্ডে গান", "ঘুড়ি", "রাজা-মন্ত্রী-চোর-পুলিশ", "আম্মুর ঝাড়ু", "কাগজের নৌকা"];
     const line = words.map((w) => `<span>${w}</span><b>✦</b>`).join("");
     $("ticker").innerHTML = line + line;
+
+    // ======================================
+    // 6. MIDNIGHT RADIO
+    // A ghost-show style radio (our own sound) plays once, on the
+    // visitor's first touch: browsers allow no sound before that.
+    // ======================================
+
+    const radioBtn = $("wRadio");
+    let radioPlayed = false, radioTimer = 0;
+    function radio() {
+        if (!GCP.sound || !GCP.sound.isSupported()) return;
+        if (!GCP.sound.isEnabled()) GCP.sound.setEnabled(true);
+        GCP.sound.play("ghostRadio");
+        radioBtn.classList.add("on");
+        clearTimeout(radioTimer);
+        radioTimer = setTimeout(() => radioBtn.classList.remove("on"), 6200);
+    }
+    const firstTouch = (e) => {
+        document.removeEventListener("pointerup", firstTouch, true);
+        document.removeEventListener("keydown", firstTouch, true);
+        if (radioPlayed || (GCP.storage.getSettings() || {}).radioOff) return;
+        if (e.target && e.target.closest && e.target.closest("#startJourney, .w-pass, #passportLink, #wRadio, a")) return;
+        radioPlayed = true;
+        radio();
+    };
+    document.addEventListener("pointerup", firstTouch, true);
+    document.addEventListener("keydown", firstTouch, true);
+    if (radioBtn) radioBtn.addEventListener("click", () => { radioPlayed = true; radio(); });
 });

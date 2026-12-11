@@ -1,0 +1,735 @@
+/* ==========================================
+   GOLDEN CHILDHOOD PASSPORT
+   DAY v3 — touch the memories, play the game
+========================================== */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body.day {
+    font-family: "Hind Siliguri", sans-serif;
+    color: #2c2418;
+    background: #1a1410;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    --bg1: #f6d9a8; --bg2: #c99a63; --accent: #713c35;
+}
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ---------- world background ---------- */
+.d-world {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(170deg, var(--bg1), var(--bg2));
+    transition: background 1.2s ease;
+}
+.d-world::before { /* painted scene image, when it exists */
+    content: ""; position: absolute; inset: 0;
+    background: var(--scene, none) center / cover no-repeat;
+    opacity: .9; transition: opacity .8s;
+}
+.d-world::after { /* paper grain + vignette */
+    content: ""; position: absolute; inset: 0;
+    background:
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(30, 18, 8, .45)),
+        repeating-linear-gradient(135deg, rgba(90, 60, 20, .04) 0 2px, transparent 2px 9px);
+    pointer-events: none;
+}
+body.is-dark .d-world::after {
+    background: radial-gradient(60% 55% at var(--lx, 50%) var(--ly, 55%), rgba(255, 180, 80, .18), transparent 60%),
+                radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0, 0, 0, .6));
+}
+.d-scenery { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.d-scenery span { position: absolute; font-size: clamp(48px, 9vw, 120px); opacity: .22; filter: saturate(.6); }
+
+/* ---------- header ---------- */
+.d-head {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px clamp(12px, 3vw, 28px);
+    background: linear-gradient(rgba(26, 18, 10, .78), rgba(26, 18, 10, 0));
+    color: #fff3d6;
+}
+.d-brand { color: #ffe39a; text-decoration: none; font: 700 16px "Atma"; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.d-progress { flex: 1; display: flex; gap: 5px; justify-content: center; }
+.d-sound { background: rgba(255, 255, 255, .12); color: #fff3d6; border: 1px solid rgba(255, 243, 214, .3); border-radius: 999px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+
+/* ---------- screens ---------- */
+.d-screen {
+    position: fixed; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 70px 16px 24px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    animation: dIn .5s ease both;
+}
+@keyframes dIn { from { opacity: 0; transform: translateY(14px); } }
+/* centred when it fits; when it is taller than the screen it scrolls from the top instead of being cut off */
+.d-screen > * { flex-shrink: 0; }
+.d-screen > :first-child { margin-top: auto; }
+.d-screen > :last-child { margin-bottom: auto; }
+
+.d-panel {
+    background: rgba(255, 248, 230, .94); border-radius: 22px; padding: clamp(20px, 4vw, 36px);
+    max-width: 560px; width: 100%; text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35); border: 2px solid rgba(113, 60, 53, .25);
+}
+.d-eyebrow { font: 700 12px "Cormorant Garamond", serif; letter-spacing: .25em; color: #8a6a3a; text-transform: uppercase; }
+.d-panel h1, .d-panel h2 { font: 700 clamp(30px, 6vw, 46px) "Atma"; color: var(--accent); margin: 6px 0 8px; line-height: 1.1; }
+.d-panel p { font-size: 17px; line-height: 1.6; margin: 0 0 14px; color: #4a3d2a; }
+.d-facts { display: flex; justify-content: center; gap: 18px; margin: 10px 0 18px; padding: 0; list-style: none; }
+.d-facts li { display: flex; flex-direction: column; }
+.d-facts strong { font: 700 32px "Atma"; color: var(--accent); line-height: 1; }
+.d-facts span { font-size: 14px; color: #6a5638; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.d-btn {
+    border: 0; border-radius: 999px; padding: 13px 24px; font-weight: 700; font-size: 17px;
+    background: var(--accent); color: #fff8e8; box-shadow: 0 6px 0 rgba(0, 0, 0, .25);
+    transition: transform .15s, box-shadow .15s;
+}
+.d-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.d-btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.d-btn.gold { background: linear-gradient(135deg, #ffe39a, #e7b84f); color: #3a240c; }
+.d-hint { font-size: 14px !important; color: #7a6648 !important; margin-top: 12px !important; }
+
+/* ---------- arrival (entry) ---------- */
+.d-entry .d-place-icon { font-size: 70px; display: block; animation: dBob 2s ease-in-out infinite; }
+@keyframes dBob { 50% { transform: translateY(-8px) rotate(-4deg); } }
+.d-phase { display: inline-block; padding: 3px 14px; border-radius: 999px; background: var(--accent); color: #fff3d6; font-weight: 700; font-size: 14px; }
+
+/* ---------- the touch scene ---------- */
+.d-scene { justify-content: flex-start; padding-top: 64px; padding-bottom: 92px; }
+.d-scene-head { text-align: center; color: #fff8e6; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); margin-bottom: 8px; max-width: 760px; background: rgba(30, 20, 12, .55); padding: 8px 20px 10px; border-radius: 18px; backdrop-filter: blur(4px); }
+.d-scene-head h2 { font: 700 clamp(24px, 5vw, 38px) "Atma"; margin: 2px 0; }
+.d-scene-head p { margin: 0; font-size: clamp(14px, 2.6vw, 17px); opacity: .95; }
+.d-board {
+    position: relative; flex: 1 1 0; min-height: 0; width: 100%; max-width: 1100px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+/* the stickers: centred when they fit, scrolled from the top when they don't (the first row is never cut off) */
+.d-board-in {
+    display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+    min-height: 100%; gap: clamp(8px, 1.6vw, 16px); padding: 14px 8px 8px;
+}
+.d-scene > .d-board { flex-shrink: 1; }
+.d-sticker {
+    --r: 0deg;
+    position: relative; width: clamp(104px, 22vw, 150px); min-height: clamp(104px, 22vw, 140px);
+    border: 0; border-radius: 20px; padding: 10px 6px 8px;
+    background: #fffaf0; color: #2c2418;
+    box-shadow: 0 0 0 4px #fff, 0 8px 18px rgba(0, 0, 0, .28);
+    transform: rotate(var(--r)); transition: transform .2s, box-shadow .2s, background .2s, opacity .3s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    animation: dPop .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@keyframes dPop { from { opacity: 0; transform: rotate(var(--r)) scale(.4); } }
+.d-sticker .ic { font-size: clamp(38px, 8vw, 52px); line-height: 1; transition: transform .25s; }
+.d-sticker .lb { font-weight: 700; font-size: clamp(13px, 2.4vw, 15px); line-height: 1.2; }
+.d-sticker:hover { transform: rotate(var(--r)) translateY(-3px); }
+.d-sticker.on {
+    background: linear-gradient(160deg, #fff3c4, #ffd77a);
+    box-shadow: 0 0 0 4px #ffe39a, 0 0 0 7px var(--accent), 0 12px 24px rgba(0, 0, 0, .3);
+    transform: rotate(0deg) scale(1.04); z-index: 2;
+}
+.d-sticker.on .ic { transform: scale(1.15) rotate(-6deg); }
+.d-sticker.on::after {
+    content: "✓"; z-index: 3; position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center;
+    box-shadow: 0 0 0 3px #fff; animation: dStamp .35s ease both;
+}
+@keyframes dStamp { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } }
+.d-tutor { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 44px; pointer-events: none; animation: dTap 1.2s ease-in-out 3; z-index: 3; }
+@keyframes dTap { 50% { transform: translate(-50%, -40%) scale(.85); } }
+
+.d-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(26, 18, 10, 0), rgba(26, 18, 10, .82));
+}
+.d-count { color: #fff3d6; font-size: 15px; }
+.d-count b { font: 700 24px "Atma"; color: #ffe39a; }
+
+/* ---------- game cards ---------- */
+.d-gamecard .d-game-icon { font-size: 64px; display: block; }
+.d-medal { font-size: 54px; display: block; animation: dStamp .5s ease both; }
+.d-result-line { font: 700 26px "Atma"; color: var(--accent); }
+
+.d-game { padding: 60px 10px 16px; background: radial-gradient(120% 90% at 50% 45%, rgba(30, 20, 12, .55), rgba(14, 10, 6, .82)); }
+.d-game-top { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 560px; color: #fff3d6; margin-bottom: 8px; }
+.d-game-top b { font: 700 22px "Atma"; color: #ffe39a; }
+.d-game-top .d-skip { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 243, 214, .35); color: #fff3d6; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.d-game-stage { width: 100%; max-width: 560px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+
+/* ---------- Snake: a generic button phone ---------- */
+.ph-body {
+    width: min(300px, 78vw); background: linear-gradient(160deg, #6f7a84, #3d454d); border-radius: 46px 46px 60px 60px;
+    padding: 26px 22px 22px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 20px 40px rgba(0, 0, 0, .45);
+}
+.ph-ear { width: 60px; height: 6px; border-radius: 4px; background: #222; margin: 0 auto 14px; }
+.ph-screen { background: #9fb86a; border-radius: 10px; padding: 6px; box-shadow: inset 0 0 0 3px #2b331b, inset 0 0 18px rgba(0, 0, 0, .35); }
+.ph-screen canvas { width: 100%; display: block; image-rendering: pixelated; }
+.ph-lcd-top { display: flex; justify-content: space-between; font: 400 18px "VT323", monospace; color: #20280f; padding: 0 2px; }
+.ph-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.ph-keys button {
+    border: 0; border-radius: 16px; padding: 10px 0; background: linear-gradient(#e9ecef, #b7bdc3); color: #222;
+    font: 700 18px "VT323", monospace; box-shadow: 0 3px 0 #6d747a;
+}
+.ph-keys button small { display: block; font-size: 13px; line-height: 1; color: #555; }
+.ph-keys button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6d747a; }
+.ph-keys .blank { visibility: hidden; }
+
+/* ---------- Beyblade ---------- */
+.bb-arena { position: relative; width: min(340px, 86vw); aspect-ratio: 1; }
+.bb-arena canvas { width: 100%; height: 100%; display: block; }
+.bb-launch { width: min(340px, 86vw); margin-top: 14px; color: #fff3d6; text-align: center; }
+.bb-rail { position: relative; height: 56px; border-radius: 28px; background: rgba(0, 0, 0, .35); border: 2px dashed rgba(255, 227, 154, .5); touch-action: none; }
+.bb-handle {
+    position: absolute; left: 4px; top: 4px; width: 92px; height: 44px; border-radius: 22px;
+    background: linear-gradient(135deg, #ffe39a, #e7b84f); color: #3a240c; font-weight: 800; display: grid; place-items: center;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, .3); touch-action: none; user-select: none;
+}
+.bb-power { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; margin-top: 10px; }
+.bb-power i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #5fd38d, #ffe39a, #ff6f61); transition: width .2s; }
+.bb-note { font-size: 15px; margin-top: 8px; }
+
+/* ---------- Raja-Mantri-Chor-Police ---------- */
+.rm-wrap { width: 100%; text-align: center; color: #fff3d6; }
+.rm-chits { display: flex; justify-content: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.rm-chit {
+    width: 84px; height: 84px; border: 0; border-radius: 10px; background: #fff8e6; box-shadow: 0 6px 12px rgba(0, 0, 0, .35);
+    font: 700 15px "Hind Siliguri"; color: #3a2a1a; transform: rotate(var(--r, 0deg)); transition: transform .3s;
+    background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgba(60, 110, 170, .18) 13px 14px);
+}
+.rm-chit:hover { transform: rotate(var(--r, 0deg)) translateY(-4px); }
+.rm-chit.open { background: #fff; font-size: 20px; }
+.rm-friends { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px auto; max-width: 460px; }
+.rm-friend {
+    border: 0; border-radius: 18px; padding: 10px 6px; background: rgba(255, 248, 230, .95); color: #2c2418;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .35); display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.rm-friend .face { font-size: 46px; line-height: 1.1; }
+.rm-friend b { font-size: 16px; }
+.rm-friend small { font-size: 13px; color: #6a5638; min-height: 34px; }
+.rm-friend.pick { box-shadow: 0 0 0 4px #ffe39a, 0 6px 14px rgba(0, 0, 0, .35); }
+.rm-friend.chor { background: #ffd2c4; }
+.rm-score { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.rm-score span { background: rgba(0, 0, 0, .3); padding: 3px 10px; border-radius: 999px; font-size: 14px; }
+.rm-msg { font: 700 22px "Atma"; color: #ffe39a; min-height: 30px; margin: 6px 0; }
+.rm-lamp { font-size: 40px; filter: drop-shadow(0 0 18px rgba(255, 180, 80, .9)); }
+
+/* ---------- finale: treasure box ---------- */
+.d-finale .d-panel { max-width: 760px; }
+.tb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; padding: 6px; }
+.tb-item { border: 2px solid #e2d4b0; border-radius: 14px; background: #fff; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+.tb-item .ic { font-size: 30px; }
+.tb-item span { font-size: 12px; line-height: 1.15; }
+.tb-item.rare::before { content: "✦"; position: absolute; top: 2px; right: 6px; color: #c98a00; font-size: 13px; }
+.tb-item.on { border-color: var(--accent); background: #fff3c4; }
+.tb-box { display: flex; gap: 6px; justify-content: center; margin: 10px 0; flex-wrap: wrap; min-height: 50px; }
+.tb-box i { width: 46px; height: 46px; border-radius: 10px; border: 2px dashed #c9b07a; display: grid; place-items: center; font-style: normal; font-size: 26px; background: rgba(255, 255, 255, .6); }
+
+/* ---------- toast (আম্মুর ডাক / results) ---------- */
+.d-toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 30;
+    background: #fff8e6; color: #3a2a1a; border-radius: 16px; padding: 10px 16px; font-weight: 600;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .35); animation: dIn .3s ease both; max-width: 90vw; text-align: center;
+}
+
+@media (max-width: 520px) {
+    .d-brand span { display: none; }
+    .d-sticker { width: calc(33.3% - 10px); min-height: 104px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ==========================================
+   THE EVENING FIELD (field.js)
+========================================== */
+.fe-wrap {
+    --dusk: 0;
+    width: 100%; max-width: 560px; flex: 1; min-height: 0; display: flex; flex-direction: column;
+    border-radius: 20px; overflow: hidden; position: relative;
+    background: linear-gradient(180deg,
+        color-mix(in srgb, #8fc6e8 calc((1 - var(--dusk)) * 100%), #2a2350),
+        color-mix(in srgb, #f6cf98 calc((1 - var(--dusk)) * 100%), #e2704a) 55%,
+        color-mix(in srgb, #8fae5a calc((1 - var(--dusk)) * 100%), #2f3a2a));
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .4);
+}
+.fe-sky { position: relative; height: 70px; flex: none; }
+.fe-sun { position: absolute; font-size: 34px; transform: translateX(-50%); transition: left .25s linear, bottom .25s linear; filter: drop-shadow(0 0 14px rgba(255, 200, 80, .9)); }
+.fe-time { position: absolute; right: 10px; top: 8px; background: rgba(0, 0, 0, .45); color: #ffe39a; font-weight: 700; padding: 3px 12px; border-radius: 999px; font-size: 14px; }
+.fe-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 14px; display: flex; flex-direction: column; color: #fff8e6; }
+.fe-lead { text-align: center; font: 700 18px "Atma"; margin: 0 0 8px; text-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.fe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.fe-tile { border: 0; border-radius: 16px; background: rgba(255, 248, 230, .95); color: #2c2418; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
+.fe-tile .ic { font-size: 34px; }
+.fe-tile b { font-size: 16px; }
+.fe-tile small { font-size: 12px; color: #6a5638; line-height: 1.2; min-height: 28px; }
+.fe-tile.done { background: linear-gradient(160deg, #fff3c4, #ffd77a); }
+.fe-home { margin: 12px auto 0; color: #fff8e6 !important; box-shadow: inset 0 0 0 2px #fff8e6 !important; }
+.fe-gtop { display: flex; justify-content: space-between; align-items: center; }
+.fe-gtop b { font: 700 20px "Atma"; }
+.fe-how { font-size: 14px; margin: 4px 0 8px; background: rgba(0, 0, 0, .3); padding: 6px 10px; border-radius: 10px; }
+.fe-game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; }
+.fe-end { text-align: center; margin: auto; }
+.fe-end .big { font-size: 64px; display: block; }
+.fe-end h3 { font: 700 26px "Atma"; margin: 6px 0; }
+.fg-row { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 15px; gap: 8px; }
+.fg-row b { font: 700 20px "Atma"; color: #ffe39a; }
+.fg-hold { width: 100%; max-width: 360px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fg-note { margin: 0; font-size: 14px; }
+.fg-big { font: 700 34px "Atma"; color: #ffe39a; }
+
+/* লাটিম */
+.fg-latim { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.lt-ground { width: 100%; height: 150px; border-radius: 14px; background: radial-gradient(ellipse at 50% 85%, #b98a55, #7c5a34 70%); display: grid; place-items: center; }
+.lt-top { --spd: .12s; width: 70px; height: 80px; position: relative; }
+.lt-top::before { content: ""; position: absolute; inset: 0 0 18px; border-radius: 50% 50% 45% 45%; background: conic-gradient(#c0392b 0 25%, #f6d77a 0 50%, #2e7d4f 0 75%, #1d3f8f 0); box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .35); }
+.lt-top i { position: absolute; left: 50%; bottom: 0; width: 6px; height: 24px; margin-left: -3px; background: #555; border-radius: 0 0 3px 3px; }
+.lt-top.spin::before { animation: ltSpin var(--spd) linear infinite; }
+@keyframes ltSpin { to { transform: rotate(360deg); } }
+.lt-top.fall { transform: rotate(80deg) translate(10px, 20px); transition: transform .5s ease-in; }
+.lt-meter { position: relative; width: 100%; max-width: 360px; height: 18px; border-radius: 10px; background: rgba(0, 0, 0, .35); overflow: hidden; }
+.lt-meter .zone { position: absolute; left: 68%; width: 22%; top: 0; bottom: 0; background: rgba(95, 211, 141, .55); }
+.lt-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 227, 154, .85); border-right: 3px solid #fff; }
+
+/* ঘুড়ি */
+.fg-kite { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.kt-sky { position: relative; width: 100%; height: 230px; border-radius: 14px; background: linear-gradient(#8fc6e8, #f6cf98); overflow: hidden; }
+.kt-kite { position: absolute; left: 50%; bottom: 10%; font-size: 48px; margin-left: -24px; transition: bottom .1s linear; }
+.kt-kite.cut { transition: bottom 1s ease-in, left 1s; bottom: -20% !important; left: 90%; }
+.kt-wind { position: absolute; left: 10px; top: 10px; font-size: 26px; transition: opacity .4s; }
+.kt-ten { display: inline-block; width: 90px; height: 10px; border-radius: 6px; background: rgba(0, 0, 0, .35); overflow: hidden; vertical-align: middle; }
+.kt-ten i { display: block; height: 100%; width: 0; }
+
+/* মার্বেল */
+.fg-marble { position: relative; width: 100%; height: 300px; border-radius: 14px; background: radial-gradient(ellipse at 50% 60%, #b98a55, #6f5030); touch-action: none; overflow: hidden; }
+.mb-hole { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(#1a120a 55%, #4a3520); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .7); }
+.mb-ball { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #5fb3e8 45%, #1d3f8f); box-shadow: 0 3px 4px rgba(0, 0, 0, .4); }
+.mb-ball.drop { transform: scale(.3); opacity: .3; transition: transform .4s, opacity .4s; }
+.mb-aim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mb-aim line { stroke: #ffe39a; stroke-width: 3; stroke-dasharray: 6 6; }
+
+/* দাঁড়িয়াবান্ধা */
+.fg-daria { position: relative; width: 100%; height: 300px; border-radius: 14px; background: #9c7a4c; overflow: hidden; }
+.dr-line { position: absolute; left: 4%; right: 4%; height: 3px; background: rgba(255, 255, 255, .8); }
+.dr-guard { position: absolute; top: -26px; font-size: 28px; transform: translateX(-50%); }
+.dr-me { position: absolute; left: 50%; bottom: 2%; font-size: 30px; transform: translateX(-50%); transition: bottom .2s; }
+.dr-home { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); font-size: 22px; }
+
+/* কানামাছি */
+.fg-kana { position: relative; width: 100%; height: 300px; border-radius: 14px; overflow: hidden; background: linear-gradient(#e9c98f, #a8c27a); touch-action: none; }
+.kn-kid { position: absolute; font-size: 44px; transform: translate(-50%, -50%); filter: blur(3px); opacity: .9; transition: filter .2s; }
+.kn-kid.say { filter: blur(2px); }
+.kn-kid.say::after { content: attr(data-say); position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font: 700 13px "Hind Siliguri"; background: #fff; color: #333; padding: 1px 6px; border-radius: 8px; white-space: nowrap; filter: none; }
+.kn-kid.got { filter: none; opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+.kn-cloth { position: absolute; inset: 0; pointer-events: none; z-index: 2; background:
+    repeating-linear-gradient(90deg, rgba(90, 30, 30, .22) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(0deg, rgba(90, 30, 30, .22) 0 2px, transparent 2px 7px),
+    radial-gradient(ellipse at 50% 50%, rgba(140, 40, 40, .08), rgba(80, 20, 20, .55)); }
+.kn-chant { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; z-index: 3; font: 700 15px "Atma"; color: #fff; text-shadow: 0 2px 4px #000; pointer-events: none; }
+
+/* সাতচাড়া */
+.fg-sat { position: relative; width: 100%; height: 300px; border-radius: 14px; background: radial-gradient(ellipse at 50% 70%, #a9895c, #6f5638); overflow: hidden; touch-action: none; }
+.st-pile { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); display: flex; flex-direction: column-reverse; align-items: center; }
+.st-stone { display: block; width: var(--w, 50px); height: 12px; border-radius: 40%; background: linear-gradient(#a6a6a0, #6f6f68); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); margin-top: 1px; }
+.st-stone.loose { position: absolute; cursor: pointer; height: 16px; box-shadow: 0 0 0 3px rgba(255, 227, 154, .7), 0 3px 4px rgba(0, 0, 0, .4); }
+.st-ball { position: absolute; left: 50%; bottom: 8%; font-size: 30px; margin-left: -15px; }
+.st-warn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #c0392b; color: #fff; font: 700 20px "Atma"; padding: 6px 16px; border-radius: 12px; animation: dIn .2s ease both; z-index: 3; }
+
+/* মোরগ লড়াই */
+.fg-morog { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.mr-ring { position: relative; width: 100%; height: 170px; border-radius: 50%/40%; background: radial-gradient(ellipse, #b98a55 60%, #7c5a34 61%, #7c5a34 64%, transparent 65%); }
+.mr-p { position: absolute; top: 34%; font-size: 52px; transition: left .25s; }
+.mr-bar { position: relative; width: 100%; max-width: 360px; height: 22px; border-radius: 12px; background: linear-gradient(90deg, #ff6f61 0 18%, #ffe39a 18% 38%, #5fd38d 38% 62%, #ffe39a 62% 82%, #ff6f61 82%); }
+.mr-bar i { position: absolute; top: -4px; bottom: -4px; width: 6px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 2px #333; }
+
+/* আম্মুর ঝাড়ু */
+.fe-chase { text-align: center; margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.fe-shout { font: 700 20px "Atma"; background: #fff8e6; color: #8b2e2e; padding: 10px 14px; border-radius: 14px; margin: 0; animation: dShake .3s 3; }
+@keyframes dShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ch-track { position: relative; width: 100%; height: 80px; border-bottom: 3px dashed rgba(255, 255, 255, .5); }
+.ch-track span { position: absolute; bottom: 4px; font-size: 40px; }
+.ch-mom { font-size: 38px !important; }
+.ch-home { right: 0; }
+
+/* ---------- painted stickers (assets/images/stickers) ---------- */
+img.ic.art {
+    display: block; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none;
+    filter: drop-shadow(0 2px 2px rgba(60, 40, 20, .3));
+}
+.d-sticker img.ic { width: clamp(66px, 14vw, 92px); height: clamp(66px, 14vw, 92px); }
+.tb-item img.ic { width: 50px; height: 50px; }
+.tb-box i img.ic { width: 40px; height: 40px; }
+.fe-tile img.ic { width: 56px; height: 56px; }
+
+/* ---------- the little travel companion ---------- */
+.d-guide { display: flex; align-items: center; justify-content: center; gap: 4px; margin: -6px 0 6px; }
+.d-guide img { width: clamp(104px, 26vw, 140px); height: auto; transform-origin: 50% 95%; animation: dHello 2.6s ease-in-out infinite; }
+@keyframes dHello { 0%, 100% { rotate: 0deg; } 20% { rotate: -3deg; } 40% { rotate: 2deg; } }
+.d-bubble {
+    position: relative; max-width: 210px; padding: 9px 13px; border-radius: 16px;
+    background: #fff; border: 2px solid rgba(113, 60, 53, .28); box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+    font-weight: 700; font-size: 15px; line-height: 1.35; color: #4a3d2a; text-align: left;
+    animation: dIn .5s .3s ease both;
+}
+.d-bubble::before {
+    content: ""; position: absolute; left: -10px; top: 50%; margin-top: -8px;
+    border: 8px solid transparent; border-right-color: rgba(113, 60, 53, .28); border-left: 0;
+}
+.d-entry .d-place-art { display: block; margin: 8px auto 6px; width: clamp(150px, 42vw, 210px); height: auto; animation: dBob 2.4s ease-in-out infinite; }
+.d-entry .d-place-art.photo { border-radius: 14px; border: 5px solid #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, .3); rotate: -2deg; }
+
+/* ---------- কলম খেলা ---------- */
+.kp-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff3d6; }
+.kp-score { display: flex; gap: 14px; align-items: baseline; font: 600 15px "Hind Siliguri", sans-serif; }
+.kp-score b { font: 700 20px "Atma", sans-serif; color: #ffe39a; }
+.kp-canvas { width: min(340px, 86vw); aspect-ratio: 340 / 440; touch-action: none; border-radius: 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+.kp-msg { margin: 0; min-height: 1.5em; font: 600 16px "Hind Siliguri", sans-serif; text-align: center; }
+
+/* ---------- খাতায় ক্রিকেট ---------- */
+.pc-book {
+    position: relative; width: min(360px, 90vw); padding: 16px 16px 18px 46px; border-radius: 10px; color: #23324f;
+    background: repeating-linear-gradient(180deg, #fffdf4 0 27px, #b9d0ea 27px 28px), #fffdf4;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+}
+.pc-book::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 0; width: 2px; background: #e57a7a; }
+.pc-head { display: flex; justify-content: space-between; font: 600 14px "Hind Siliguri", sans-serif; }
+.pc-head b { font: 700 18px "Atma", sans-serif; color: #b03030; }
+.pc-score { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.pc-score b { font: 700 46px "Atma", sans-serif; line-height: 1; color: #1d3f8f; }
+.pc-score small { font: 600 13px "Hind Siliguri", sans-serif; color: #5a6b85; }
+.pc-log { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; margin: 8px 0 14px; }
+.pc-ball { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #1d3f8f; font: 700 13px "Atma", sans-serif; }
+.pc-ball.big { background: #1d3f8f; color: #fff; }
+.pc-ball.out { border-color: #c0392b; color: #c0392b; }
+.pc-pencil { position: relative; display: flex; align-items: stretch; height: 64px; margin: 6px -8px 0 -24px; cursor: grab; touch-action: none; user-select: none; outline: none; }
+.pc-pencil:focus-visible { box-shadow: 0 0 0 3px #f2b84b; border-radius: 8px; }
+.pc-tip { width: 46px; flex: none; background: linear-gradient(90deg, #3a3a3a 0 14%, #e9cfa0 14%); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.pc-body {
+    flex: 1; display: grid; place-items: center; position: relative;
+    background: linear-gradient(180deg, #e9a925 0 18%, #ffd25a 18% 34%, #f5bb36 34% 50%, #ffd25a 50% 66%, #e9a925 66% 82%, #c98a12 82%);
+    background-size: 100% 64px;
+}
+.pc-pencil.rolling .pc-body { animation: pcRoll .12s linear infinite; }
+@keyframes pcRoll { to { background-position: 0 64px; } }
+.pc-window { width: 92px; height: 64px; overflow: hidden; background: rgba(255, 252, 238, .95); border-left: 2px solid #c98a12; border-right: 2px solid #c98a12; }
+.pc-strip { display: block; }
+.pc-strip i { display: block; height: 64px; line-height: 64px; text-align: center; font: 700 34px "Atma", sans-serif; font-style: normal; color: #1d3f8f; }
+.pc-eraser { width: 40px; flex: none; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, #b8b8b8 0 28%, #f08aa0 28%); }
+.pc-hint { margin: 12px 0 0; text-align: center; font: 600 14px "Hind Siliguri", sans-serif; color: #5a6b85; }
+.pc-pop { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: 700 44px "Atma", sans-serif; color: #1d3f8f; opacity: 0; pointer-events: none; transform: scale(.6); transition: opacity .2s, transform .2s; }
+.pc-pop.on { opacity: 1; transform: scale(1); }
+.pc-pop.big { color: #d35400; text-shadow: 0 3px 0 #fff; }
+.pc-pop.out { color: #c0392b; }
+
+/* ---------- টিফিন বাঁচাও ---------- */
+.tf-top { display: flex; gap: 16px; justify-content: center; color: #fff3d6; font: 700 16px "Hind Siliguri", sans-serif; margin-bottom: 8px; }
+.tf-desk {
+    position: relative; width: min(360px, 90vw); aspect-ratio: 1; overflow: hidden; border-radius: 18px; touch-action: manipulation;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .12), transparent 60%), repeating-linear-gradient(90deg, #9a6532 0 22px, #8d5a2b 22px 46px);
+    box-shadow: inset 0 0 0 4px rgba(255, 220, 160, .25), 0 14px 30px rgba(0, 0, 0, .45);
+}
+.tf-box { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; }
+.tf-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: .9; }
+.tf-food { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 10px; background: rgba(255, 250, 235, .82); border-radius: 12px; }
+.tf-food i { font-style: normal; font-size: 26px; text-align: center; transition: transform .25s, opacity .25s; }
+.tf-food i.gone { opacity: 0; transform: scale(.2); }
+.tf-hand { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
+.tf-arm { position: absolute; left: 50%; top: 50%; width: 26px; height: 160px; transform: translateX(-50%); border-radius: 12px; background: linear-gradient(90deg, #c88d5e, #e0a878, #c88d5e); box-shadow: 0 0 0 3px #3f6fb5 inset; }
+.tf-palm { position: relative; display: block; font-size: 46px; line-height: 64px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .35)); }
+.tf-hand.hit .tf-palm { filter: drop-shadow(0 0 8px #ff5a3c); }
+.tf-loot { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); font-size: 22px; }
+.tf-friend { position: absolute; z-index: 2; padding: 4px; border: 2px dashed #ffe39a; border-radius: 12px; background: rgba(255, 243, 214, .25); font-size: 34px; cursor: pointer; animation: tfPop .3s ease both; }
+@keyframes tfPop { from { transform: scale(.2); opacity: 0; } }
+.tf-float { position: absolute; z-index: 4; transform: translate(-50%, -50%); font: 700 18px "Atma", sans-serif; color: #fff; text-shadow: 0 2px 0 #b03030; pointer-events: none; animation: tfFloat .9s ease-out forwards; white-space: nowrap; }
+@keyframes tfFloat { to { transform: translate(-50%, -150%); opacity: 0; } }
+
+/* ---------- ঢিলের ব্যাঙলাফ ---------- */
+.dh-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff3d6; }
+.dh-top { display: flex; gap: 16px; font: 600 15px "Hind Siliguri", sans-serif; }
+.dh-top b { color: #ffe39a; }
+.dh-canvas { width: min(360px, 92vw); aspect-ratio: 360 / 250; touch-action: none; border-radius: 14px; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+.dh-msg { margin: 0; min-height: 1.5em; font: 600 16px "Hind Siliguri", sans-serif; text-align: center; }
+
+/* ---------- রান্নাবাটি ---------- */
+.rb-wrap { width: min(360px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff3d6; }
+.rb-top { display: flex; gap: 16px; font: 600 15px "Hind Siliguri", sans-serif; }
+.rb-top b { color: #ffe39a; }
+.rb-order { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 16px; background: #fff7e3; color: #4a3220; box-shadow: 0 6px 14px rgba(0, 0, 0, .3); }
+.rb-face { font-size: 40px; }
+.rb-order small { font: 600 13px "Hind Siliguri", sans-serif; color: #8a6a4a; }
+.rb-order p { margin: 2px 0 0; font: 700 17px "Hind Siliguri", sans-serif; line-height: 1.4; }
+.rb-order p span { display: inline-block; padding: 0 4px; border-radius: 6px; transition: background .2s; }
+.rb-order p span.ok { background: #c9f0c0; text-decoration: line-through; text-decoration-color: rgba(46, 125, 79, .5); }
+.rb-timer { width: 100%; height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.rb-timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff6f61, #ffe39a, #5fd38d); transition: width .1s linear; }
+.rb-pot {
+    position: relative; width: 150px; height: 112px; border: 0; cursor: pointer; padding: 0;
+    border-radius: 18px 18px 70px 70px; background: radial-gradient(circle at 40% 30%, #d98a5a, #a8552c 60%, #7c3a1c);
+    box-shadow: inset 0 10px 0 #6b2f15, 0 12px 20px rgba(0, 0, 0, .4);
+}
+.rb-pot.stir { animation: rbStir .35s ease; }
+@keyframes rbStir { 30% { rotate: -6deg; } 70% { rotate: 5deg; } }
+.rb-in { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 26px; letter-spacing: 2px; }
+.rb-steam { position: absolute; left: 50%; top: -30px; translate: -50% 0; font-size: 30px; opacity: 0; transition: opacity .3s; }
+.rb-steam.on { opacity: 1; animation: rbSteam 1s ease-in-out infinite; }
+@keyframes rbSteam { 50% { translate: -50% -6px; } }
+.rb-msg { margin: 0; min-height: 1.5em; font: 600 15px "Hind Siliguri", sans-serif; text-align: center; }
+.rb-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.rb-ing { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px; border: 0; border-radius: 14px; cursor: pointer; background: rgba(255, 247, 227, .92); color: #4a3220; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.rb-ing span { font-size: 26px; }
+.rb-ing b { font: 700 14px "Hind Siliguri", sans-serif; line-height: 1.1; }
+.rb-ing small { font: 500 11px "Hind Siliguri", sans-serif; opacity: .75; }
+.rb-ing:active { translate: 0 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+
+/* ---------- ফেরিওয়ালাকে ধরো ---------- */
+.fw-top { display: flex; gap: 16px; justify-content: center; color: #fff3d6; font: 600 15px "Hind Siliguri", sans-serif; margin-bottom: 8px; }
+.fw-top b { color: #ffe39a; }
+.fw-street {
+    position: relative; width: min(380px, 94vw); height: 210px; overflow: hidden; border-radius: 16px;
+    background: linear-gradient(180deg, #f7d9a6 0 40%, #c9a477 40% 44%, #8f8f8f 44% 100%);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+}
+.fw-street::after { content: ""; position: absolute; left: 0; right: 0; top: 70%; height: 4px; background: repeating-linear-gradient(90deg, #f2f2f2 0 26px, transparent 26px 50px); }
+.fw-gate { position: absolute; left: 50%; top: 4px; translate: -50% 0; text-align: center; color: #5a3d1c; }
+.fw-gate span { font-size: 54px; line-height: 1; }
+.fw-gate small { display: block; font: 700 12px "Hind Siliguri", sans-serif; }
+.fw-zone { position: absolute; left: 37%; width: 26%; top: 44%; bottom: 0; background: rgba(95, 211, 141, .28); border-left: 2px dashed #5fd38d; border-right: 2px dashed #5fd38d; }
+.fw-bell { position: absolute; top: 12px; font-size: 26px; opacity: 0; }
+.fw-bell.l { left: 10px; } .fw-bell.r { right: 10px; }
+.fw-bell.ring { animation: fwRing 1.2s ease; }
+@keyframes fwRing { 0%, 100% { opacity: 0; } 15%, 70% { opacity: 1; } 25%, 45% { rotate: -20deg; } 35%, 55% { rotate: 20deg; } }
+.fw-walker { position: absolute; top: 52%; translate: -50% 0; display: flex; align-items: flex-end; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; font-size: 44px; line-height: 1; animation: fwWalk .45s ease-in-out infinite; }
+.fw-walker em { font-style: normal; font-size: 28px; margin-left: -6px; }
+.fw-walker.flip { flex-direction: row-reverse; }
+.fw-walker.flip span { transform: scaleX(-1); display: inline-block; }
+.fw-walker.decoy { top: 58%; font-size: 40px; }
+.fw-walker.caught { filter: drop-shadow(0 0 10px #5fd38d); animation: none; }
+.fw-walker.miss { opacity: .6; }
+.fw-walker.shake { animation: fwShake .3s; }
+@keyframes fwWalk { 50% { translate: -50% -4px; } }
+@keyframes fwShake { 25% { rotate: -10deg; } 75% { rotate: 10deg; } }
+.fw-msg { margin: 10px 0 0; min-height: 1.5em; color: #fff3d6; font: 600 15px "Hind Siliguri", sans-serif; text-align: center; }
+
+/* ---------- বায়োস্কোপ ---------- */
+.bs-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff3d6; }
+.bs-top { display: flex; gap: 16px; font: 600 15px "Hind Siliguri", sans-serif; }
+.bs-top b { color: #ffe39a; }
+.bs-box {
+    position: relative; width: min(340px, 90vw); height: 230px; border-radius: 14px; padding-top: 34px;
+    background: linear-gradient(135deg, #b5702f, #8a4f1e); box-shadow: inset 0 0 0 4px #5e3311, 0 14px 30px rgba(0, 0, 0, .45);
+}
+.bs-cloth { position: absolute; left: -6px; right: -6px; top: -10px; height: 40px; border-radius: 10px 10px 4px 4px;
+    background: repeating-linear-gradient(90deg, #d9342b 0 20px, #f2c230 20px 40px, #2a8a5f 40px 60px, #2b5fd9 60px 80px); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.bs-window { position: absolute; left: 22px; top: 50px; width: 168px; height: 168px; border-radius: 50%; overflow: hidden; border: 8px solid #d4a64a; box-shadow: inset 0 0 18px rgba(0, 0, 0, .7), 0 0 0 3px #5e3311; background: #111; }
+.bs-window img { width: 100%; height: 100%; object-fit: cover; transition: filter .15s; }
+.bs-flick { position: absolute; inset: 0; background: #fff8e0; opacity: 0; pointer-events: none; }
+.bs-flick.on { animation: bsFlick .35s ease; }
+@keyframes bsFlick { 30% { opacity: .85; } }
+.bs-wheel { position: absolute; right: 18px; top: 66px; width: 116px; height: 116px; border-radius: 50%; touch-action: none; cursor: grab;
+    background: radial-gradient(circle, #5e3311 0 12%, #c48a3a 13% 60%, #8a5520 61% 66%, #c48a3a 67%); box-shadow: 0 6px 12px rgba(0, 0, 0, .35); }
+.bs-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.bs-arm i { position: absolute; left: -7px; top: -54px; width: 14px; height: 54px; border-radius: 7px; background: linear-gradient(90deg, #6b3a14, #a8662a); }
+.bs-arm i::after { content: ""; position: absolute; left: -6px; top: -14px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe39a, #c9922a); box-shadow: 0 3px 6px rgba(0, 0, 0, .4); }
+.bs-meter { display: flex; align-items: center; gap: 8px; width: min(340px, 90vw); font: 600 12px "Hind Siliguri", sans-serif; }
+.bs-meter div { position: relative; flex: 1; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #ff6f61 0 22%, #5fd38d 22% 70%, #ff6f61 70%); }
+.bs-meter i { position: absolute; top: -4px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .6); left: 0; }
+.bs-line { margin: 0; max-width: 360px; min-height: 2.8em; text-align: center; font: 600 16px "Atma", sans-serif; }
+
+/* ---------- অ্যান্টেনা ঘোরাও: the TV downstairs, the roof above ---------- */
+.an-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff3d6; width: 100%; }
+.an-top { display: flex; gap: 16px; font: 600 15px "Hind Siliguri", sans-serif; }
+.an-top b { color: #ffe39a; }
+.an-tv { display: flex; gap: 10px; align-items: stretch; padding: 12px; border-radius: 18px; width: min(340px, 92vw);
+    background: linear-gradient(160deg, #7a4e2a, #4a2c14); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 14px 28px rgba(0, 0, 0, .45); }
+.an-screen { position: relative; flex: 1; aspect-ratio: 4 / 3; border-radius: 22px / 18px; overflow: hidden; background: #111;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, .8), 0 0 0 4px #2b2b2b; }
+.an-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.an-ghost { mix-blend-mode: screen; translate: 14px 0; opacity: 0; }
+.an-snow { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.an-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px; background: rgba(10, 30, 60, .7); color: #fff; font: 600 12px "Hind Siliguri", sans-serif; }
+.an-lock { position: absolute; right: 8px; top: 6px; color: #7dff9b; font: 700 13px "Hind Siliguri", sans-serif; text-shadow: 0 1px 2px #000; letter-spacing: 2px; }
+.an-screen.ok { box-shadow: inset 0 0 22px rgba(0, 0, 0, .6), 0 0 0 4px #2b2b2b, 0 0 18px rgba(125, 255, 155, .55); }
+.an-knobs { width: 34px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 6px; }
+.an-knobs i { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ddd, #777); box-shadow: 0 2px 0 #222; }
+.an-knobs span { flex: 1; width: 22px; border-radius: 4px; background: repeating-linear-gradient(#2a1a0c 0 2px, transparent 2px 5px); }
+.an-shout { margin: 0; min-height: 2.6em; font: 600 15px "Hind Siliguri", sans-serif; text-align: center; max-width: 340px; }
+.an-roof { position: relative; width: min(320px, 92vw); }
+.an-roof canvas { width: 100%; aspect-ratio: 320 / 140; display: block; border-radius: 14px; touch-action: none; cursor: ew-resize; box-shadow: 0 10px 22px rgba(0, 0, 0, .4); }
+.an-hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; color: #5a3d1c; font: 700 12px "Hind Siliguri", sans-serif; pointer-events: none; }
+
+/* ---------- Arcade মারামারি: a cabinet in the game shop ---------- */
+.ar-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.ar-cab { position: relative; padding: 10px 12px 14px; border-radius: 16px 16px 8px 8px; width: min(380px, 96vw);
+    background: linear-gradient(170deg, #26203f, #120e22); box-shadow: inset 0 0 0 3px #3b2f63, 0 14px 30px rgba(0, 0, 0, .5); }
+.ar-marquee { text-align: center; margin-bottom: 8px; padding: 4px; border-radius: 6px; color: #ffe14a; letter-spacing: 1px;
+    font: 800 18px "Hind Siliguri", sans-serif; background: linear-gradient(90deg, #ff3d7f, #7a3cff); text-shadow: 0 2px 0 #3a0a3a; }
+.ar-canvas { width: 100%; aspect-ratio: 360 / 220; display: block; border-radius: 6px; image-rendering: pixelated; box-shadow: 0 0 0 3px #000; }
+.ar-start { position: absolute; inset: 44px 12px 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding-bottom: 14px; }
+.ar-start small { color: #e8dcff; font: 600 12px "Hind Siliguri", sans-serif; text-align: center; padding: 0 10px; }
+.ar-start.gone { display: none; }
+.ar-back { margin: 0; min-height: 1.5em; color: #fff3d6; font: 600 14px "Hind Siliguri", sans-serif; text-align: center; max-width: 360px; }
+.ar-pad { display: flex; justify-content: space-between; width: min(380px, 96vw); gap: 12px; user-select: none; -webkit-user-select: none; }
+.ar-pad > div { display: flex; gap: 10px; }
+.ar-pad button { width: 68px; height: 62px; border: 0; border-radius: 50%; font-size: 24px; line-height: 1; color: #fff; touch-action: none;
+    background: radial-gradient(circle at 35% 30%, #5a5a6e, #24242e); box-shadow: 0 5px 0 #0d0d14; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ar-pad button small { font: 600 11px "Hind Siliguri", sans-serif; }
+.ar-pad button.hit { background: radial-gradient(circle at 35% 30%, #ff6b6b, #b0202a); box-shadow: 0 5px 0 #5a0b10; }
+.ar-pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 #0d0d14; }
+
+/* ---------- দুপুরে পালাও: the afternoon nap room ---------- */
+.dp-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff3d6; width: 100%; }
+.dp-top { display: flex; gap: 16px; font: 600 15px "Hind Siliguri", sans-serif; }
+.dp-top b { color: #ffe39a; }
+.dp-room { position: relative; width: min(360px, 94vw); aspect-ratio: 360 / 240; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(#e9cfa0 0 64%, #b98a58 64%); box-shadow: 0 14px 30px rgba(0, 0, 0, .45); transition: filter .4s; }
+.dp-room[data-mom="awake"] { filter: saturate(1.15) brightness(.92); }
+.dp-room::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 233, 160, .35), transparent 45%); pointer-events: none; }
+.dp-window { position: absolute; left: 40%; top: 8%; width: 18%; height: 30%; border: 4px solid #6b4a2a; background: linear-gradient(#bfe6ff, #fff3c4); }
+.dp-window i { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, #6b4a2a 9px 12px); }
+.dp-fan { position: absolute; left: 22%; top: 0; width: 2px; height: 14%; background: #444; }
+.dp-fan i { position: absolute; left: 50%; bottom: -6px; width: 70px; height: 12px; margin-left: -35px; border-radius: 50%;
+    background: radial-gradient(circle, #555 0 4px, transparent 5px), linear-gradient(90deg, #8a8a8a, #cfcfcf 45%, #8a8a8a); animation: dpFan .22s linear infinite; }
+@keyframes dpFan { from { transform: scaleX(1); } 50% { transform: scaleX(.25); } to { transform: scaleX(1); } }
+.dp-clock { position: absolute; right: 26%; top: 10%; width: 34px; height: 34px; border-radius: 50%; background: #fff8e8; border: 3px solid #6b4a2a;
+    display: grid; place-items: center; color: #5a3d1c; font: 700 10px "Hind Siliguri", sans-serif; }
+.dp-bed { position: absolute; left: 2%; bottom: 18%; width: 34%; height: 26%; border-radius: 8px 8px 4px 4px; background: #8a5a34; box-shadow: inset 0 8px 0 #f3efe6; }
+.dp-pillow { position: absolute; left: 6%; top: -10%; width: 34%; height: 34%; border-radius: 10px; background: #fff; }
+.dp-mom { position: absolute; left: 10%; top: -34%; font-size: 34px; line-height: 1; transition: transform .2s; }
+.dp-room[data-mom="stir"] .dp-mom { animation: dpStir .35s ease-in-out infinite; }
+.dp-room[data-mom="awake"] .dp-mom { transform: scale(1.18); }
+@keyframes dpStir { 50% { transform: rotate(-10deg); } }
+.dp-kantha { position: absolute; left: 34%; right: 4%; top: -6%; height: 44%; border-radius: 8px; background: repeating-linear-gradient(45deg, #c9445a 0 6px, #e6a23a 6px 12px); }
+.dp-zz { position: absolute; left: 34%; top: -78%; color: #5a3d1c; font: 700 15px "Hind Siliguri", sans-serif; transition: opacity .3s; animation: dpZz 1.6s ease-in-out infinite; }
+@keyframes dpZz { 50% { transform: translate(6px, -6px); } }
+.dp-board { position: absolute; left: 45%; width: 13%; bottom: 0; height: 36%; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .14) 0 2px, transparent 2px 10px), #a87444;
+    border-left: 2px solid #7a4e2a; border-right: 2px solid #7a4e2a; }
+.dp-board small { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; color: #fff3d6; font: 700 10px "Hind Siliguri", sans-serif; opacity: .8; }
+.dp-door { position: absolute; right: 3%; bottom: 10%; width: 15%; height: 60%; border-radius: 4px 4px 0 0; overflow: hidden;
+    background: repeating-linear-gradient(90deg, #5e3a1c 0 10px, #6b4423 10px 20px); box-shadow: inset 0 0 0 3px #3e250f; }
+.dp-latch { position: absolute; left: 14%; top: 36%; width: 6px; height: 18px; border-radius: 3px; background: #c9c9c9; box-shadow: 0 0 0 2px #444; transition: transform .2s; }
+.dp-sun { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #fffbe0, #ffd86b 60%, #ffb43a); opacity: 0; transition: opacity .5s; }
+.dp-room.out .dp-sun { opacity: 1; }
+.dp-room.out .dp-door { box-shadow: 0 0 40px 14px rgba(255, 220, 120, .8); }
+.dp-me { position: absolute; bottom: 9%; translate: -50% 0; font-size: 34px; line-height: 1; transition: left .05s linear; }
+.dp-me.walk { animation: dpTiptoe .4s ease-in-out infinite; }
+.dp-room.out .dp-me { left: 104% !important; transition: left 1.2s ease-in; }
+@keyframes dpTiptoe { 50% { transform: translateY(-5px) rotate(4deg); } }
+.dp-bubble { position: absolute; left: 6%; top: 6%; max-width: 54%; padding: 6px 10px; border-radius: 12px; background: #fff; color: #3a2614;
+    font: 600 13px "Hind Siliguri", sans-serif; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.dp-bubble.on { opacity: 1; transform: none; }
+.dp-msg { margin: 0; min-height: 1.5em; font: 600 15px "Hind Siliguri", sans-serif; text-align: center; max-width: 360px; }
+.dp-go { touch-action: none; user-select: none; -webkit-user-select: none; min-width: 240px; }
+.dp-go small { display: block; font-size: 12px; font-weight: 600; opacity: .85; }
+.dp-go.on { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+
+/* ---------- scene extras: shared modal ---------- */
+.x-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: rgba(20, 12, 6, .55); opacity: 0; transition: opacity .25s; }
+.x-modal.in { opacity: 1; }
+.x-card { width: min(360px, 100%); padding: 18px 16px 16px; border-radius: 18px; text-align: center; color: #3a2614;
+    background: #fff6e4; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); transform: translateY(16px) scale(.96); transition: transform .25s; }
+.x-modal.in .x-card { transform: none; }
+.x-say { margin: 12px 0 14px; font: 600 15px/1.55 "Hind Siliguri", sans-serif; }
+
+/* লোডশেডিং: the lights go out */
+.x-blackout { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #f3d9a4; transition: background .12s, opacity .6s; cursor: pointer; }
+.x-blackout.off { background: #07060c; }
+.x-blackout.gone { opacity: 0; pointer-events: none; }
+.xb-room { position: absolute; inset: 0; transition: opacity .1s; background: radial-gradient(circle at 50% 18%, rgba(255, 244, 200, .95), transparent 55%); }
+.x-blackout.off .xb-room { opacity: 0; animation: xbFlick .5s steps(2) 1; }
+@keyframes xbFlick { 0% { opacity: 1; } 30% { opacity: .2; } 50% { opacity: .9; } 100% { opacity: 0; } }
+.xb-wire { position: absolute; left: 50%; top: 0; width: 2px; height: 18%; background: #333; }
+.xb-bulb { position: absolute; left: 50%; top: 18%; width: 26px; height: 32px; margin-left: -13px; border-radius: 50% 50% 45% 45%; background: #fff7c2; box-shadow: 0 0 40px 18px rgba(255, 236, 150, .8); }
+.xb-fan { position: absolute; left: 22%; top: 0; width: 2px; height: 14%; background: #444; }
+.xb-fan i { position: absolute; left: 50%; bottom: -6px; width: 90px; height: 14px; margin-left: -45px; border-radius: 50%; background: linear-gradient(90deg, #888, #ccc 45%, #888); animation: dpFan .2s linear infinite; }
+.xb-tv { position: absolute; left: 50%; bottom: 18%; translate: -50% 0; width: 170px; height: 120px; border-radius: 14px; background: #5e3a1c; padding: 10px; }
+.xb-tv span { display: grid; place-items: center; height: 100%; border-radius: 12px; background: linear-gradient(160deg, #8fb6d9, #4d6f94); color: #fff; font: 600 13px "Hind Siliguri", sans-serif; }
+.xb-tuk { position: absolute; left: 50%; top: 40%; translate: -50% -50%; color: #fff; font: 800 64px "Hind Siliguri", sans-serif; opacity: 0; }
+.x-blackout.off .xb-tuk { animation: xbTuk 1.1s ease forwards; }
+@keyframes xbTuk { 0% { opacity: 0; transform: scale(.6); } 20% { opacity: 1; transform: scale(1.1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.xb-shouts span { position: absolute; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, .92); color: #2a1a0c; font: 700 15px "Hind Siliguri", sans-serif; animation: xbPop .35s ease both; white-space: nowrap; }
+@keyframes xbPop { from { opacity: 0; transform: scale(.5) translateY(10px); } }
+.x-blackout.lamp .xb-shouts span { opacity: .35; transition: opacity .6s; }
+.xb-lamp { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; font-size: 64px; opacity: 0; transition: opacity .8s; }
+.xb-lamp::before { content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 90, .5), transparent 65%); }
+.x-blackout.lamp .xb-lamp { opacity: 1; }
+.xb-skip { position: absolute; right: 16px; bottom: 18px; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(255, 255, 255, .15); color: #fff; font: 600 13px "Hind Siliguri", sans-serif; }
+
+/* সাইবার ক্যাফে: the meter and the bill */
+.x-meter { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: #12160f; box-shadow: inset 0 0 0 2px #3d4a33; }
+.x-meter .xm-led { color: #9dff7a; font: 700 16px "Hind Siliguri", monospace; text-shadow: 0 0 8px rgba(130, 255, 100, .6); }
+.x-meter small { width: 100%; color: #b7c9a8; font: 600 11px "Hind Siliguri", sans-serif; }
+.x-meter.bump { animation: xmBump .35s ease; }
+@keyframes xmBump { 40% { transform: scale(1.08); } }
+.xc-bill { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.xc-man { font-size: 54px; }
+.xc-slip { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; background: #fff; border: 1px dashed #b49a74; font: 600 13px "Hind Siliguri", sans-serif; transform: rotate(-3deg); }
+.xc-slip b { font-size: 14px; }
+
+/* মেমোরি কার্ডের দোকান */
+.xs-shop { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+.xs-man { font-size: 58px; line-height: 1; transition: transform .2s; }
+.xs-desk { display: flex; gap: 6px; align-items: flex-end; padding: 6px 12px; border-radius: 8px 8px 0 0; background: #8a5a34; }
+.xs-pc { font-size: 34px; } .xs-card { font-size: 24px; animation: xsCard 1.2s ease-in-out infinite; }
+@keyframes xsCard { 50% { transform: translateY(-4px) rotate(-8deg); } }
+.xs-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 46px; }
+.xs-opt { border: 0; border-radius: 999px; padding: 10px 16px; background: #3a6ea5; color: #fff; font: 700 15px "Hind Siliguri", sans-serif; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
+.xs-opt.x { background: #b03a5b; min-width: 58px; }
+
+/* মাঠের পুরোনো খেলা: a short picture of how it was played */
+.x-old { position: fixed; left: 50%; bottom: 92px; z-index: 30; width: min(330px, 92vw); translate: -50% 0; padding: 10px 12px 8px; border-radius: 16px;
+    background: #fff6e4; color: #3a2614; box-shadow: 0 16px 34px rgba(0, 0, 0, .4); animation: xOld .3s ease both; cursor: pointer; text-align: center; }
+.x-old.out { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
+@keyframes xOld { from { opacity: 0; transform: translateY(16px); } }
+.x-old b { font: 700 14px "Hind Siliguri", sans-serif; }
+.x-old canvas { display: block; width: 100%; aspect-ratio: 300 / 130; margin: 6px 0; border-radius: 10px; }
+.x-old p { margin: 0; font: 500 13px/1.45 "Hind Siliguri", sans-serif; }
+
+/* treasure box: the button stays in sight while you pick */
+.tb-actions { position: sticky; bottom: -2px; z-index: 3; margin: 14px -10px 0; padding: 12px 10px; border-radius: 0 0 18px 18px;
+    background: linear-gradient(rgba(255, 248, 230, 0), rgba(255, 248, 230, .97) 35%); }
+#finish.ready { animation: tbReady 1.1s ease-in-out infinite; }
+@keyframes tbReady { 50% { transform: scale(1.06); box-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 0 22px rgba(255, 210, 90, .9); } }
+
+/* ---------- the tracker: the day's path, with you on it ---------- */
+.d-progress { position: relative; min-width: 0; }
+.d-track { position: relative; width: min(560px, 100%); height: 40px; padding: 0 16px; border: 0; background: none; cursor: pointer; }
+.dt-rail { position: absolute; left: 18px; right: 18px; top: 0; bottom: 0; }
+.dt-line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: rgba(255, 243, 214, .22); }
+.dt-line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #ffe39a, #e7b84f); transition: width .5s; }
+.dt-stop { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: rgba(255, 243, 214, .35); }
+.dt-stop.done { background: #ffe39a; box-shadow: 0 0 0 2px rgba(255, 227, 154, .25); }
+.dt-stop.dt-end { width: 20px; height: 20px; margin: -10px 0 0 -10px; display: grid; place-items: center; font-size: 13px; background: rgba(255, 243, 214, .2); filter: grayscale(1); }
+.dt-stop.dt-end.done { filter: none; background: rgba(255, 227, 154, .3); }
+.dt-me { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid #ffe39a;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .45); transition: left .6s cubic-bezier(.3, 1.3, .5, 1); background: #fff3d6; }
+.d-track.live:hover .dt-me { transform: scale(1.1) rotate(-6deg); }
+.d-track.live::after { content: "পথ ▾"; position: absolute; right: -26px; top: 50%; translate: 0 -50%; font: 600 11px "Hind Siliguri", sans-serif; color: #ffe39a; opacity: .85; white-space: nowrap; }
+@media (max-width: 560px) {
+    .dt-rail { left: 14px; right: 14px; }
+    .d-track.live::after { display: none; }
+    .dt-me { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+    .dt-stop { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+}
+
+.dt-sheet { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 64px 12px 12px;
+    background: rgba(15, 10, 6, .55); opacity: 0; transition: opacity .2s; }
+.dt-sheet.in { opacity: 1; }
+.dt-panel { width: min(720px, 100%); max-height: calc(100vh - 80px); overflow-y: auto; padding: 14px; border-radius: 18px; background: #fff6e4; color: #3a2614;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45); transform: translateY(-10px); transition: transform .2s; }
+.dt-sheet.in .dt-panel { transform: none; }
+.dt-head { position: relative; padding: 0 34px 10px 2px; }
+.dt-head b { display: block; font: 700 20px "Atma"; color: #713c35; }
+.dt-head small { font: 500 13px/1.45 "Hind Siliguri", sans-serif; color: #6a5638; }
+.dt-x { position: absolute; right: 0; top: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(113, 60, 53, .12); color: #713c35; font-size: 16px; }
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.dt-card { display: grid; grid-template-columns: 38px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+    padding: 8px; border: 0; border-radius: 12px; background: #fff; color: #3a2614; box-shadow: 0 2px 0 rgba(0, 0, 0, .12); cursor: pointer; }
+.dt-card > :first-child { grid-row: 1 / 3; }
+.dt-card-ic { font-size: 26px; text-align: center; }
+.dt-card-me { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e7b84f; }
+.dt-card b { font: 700 13.5px "Hind Siliguri", sans-serif; line-height: 1.2; }
+.dt-card small { font: 500 11.5px "Hind Siliguri", sans-serif; color: #7a6648; }
+.dt-card.now { background: linear-gradient(160deg, #fff3c4, #ffd77a); box-shadow: 0 0 0 2px #e7b84f; }
+.dt-card.locked { opacity: .5; cursor: default; }
+.dt-card:not(.locked):hover { transform: translateY(-2px); }

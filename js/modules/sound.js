@@ -1,8 +1,9 @@
 /* ==========================================
    GOLDEN CHILDHOOD PASSPORT
-   SOUND — every sound is synthesised with
-   the Web Audio API, so no audio files are
-   needed and nothing extra downloads.
+   SOUND — most sounds are synthesised with
+   the Web Audio API. A few real recordings
+   (assets/sounds, CC0) are used for places
+   and games; they load only once sound is on.
    Sound is OFF until the user turns it on.
 ========================================== */
 
@@ -308,7 +309,187 @@ GCP.sound = (function () {
         lateNight:  { bed: [160, "lowpass", 0.005], every: 2400, event: () => cricket() }
     };
 
+    /* ---------- recorded sounds (assets/sounds, all CC0 from Freesound) ----------
+       Loaded only after the user turns sound on. If a file can't load,
+       the synthesised version (when there is one) plays instead. */
+    const FILES = {
+        kids: "kids", classroom: "classroom", pond: "pond", fan: "fan", snore: "snore",
+        latim: "latim", marble: "marble", kidsCheer: "cheer", plop: "plop", kite: "kite", run: "run", stones: "stones", pen: "pen"
+    };
+    const FILE_ALIAS = { splash: "plop" };              // effect name → recorded file
+    const FILE_FALLBACK = { marble: "marbles", plop: "splash", stones: "crunch", pen: "pencilDrop", latim: "whoosh", run: "step" };
+    const PRELOAD = ["latim", "marble", "plop", "stones", "pen", "run", "kite"];
+    const buffers = {}, loading = {};
+    let filesBus = null;
+
+    function bus() {
+        if (!filesBus) { filesBus = ctx.createGain(); filesBus.gain.value = 1; filesBus.connect(ctx.destination); }
+        return filesBus;
+    }
+    function load(name) {
+        if (buffers[name]) return Promise.resolve(buffers[name]);
+        if (loading[name]) return loading[name];
+        if (!FILES[name] || !ensure() || !window.fetch) return Promise.resolve(null);
+        loading[name] = fetch("assets/sounds/" + FILES[name] + ".mp3?v=2")
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+            .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+            .then((b) => { buffers[name] = b; return b; })
+            .catch(() => null);
+        return loading[name];
+    }
+    function playBuffer(buf, { vol = 0.8, rate = 1, dur = 0, offset = 0 } = {}) {
+        const t = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = rate;
+        const g = ctx.createGain();
+        g.gain.value = vol;
+        src.connect(g).connect(bus());
+        const len = dur || (buf.duration - offset) / rate;
+        if (dur) { g.gain.setValueAtTime(vol, t + Math.max(0, len - 0.12)); g.gain.linearRampToValueAtTime(0.0001, t + len); }
+        src.start(t, offset);
+        src.stop(t + len + 0.05);
+        return { src, gain: g };
+    }
+    function playFile(name, opts) {
+        const file = FILE_ALIAS[name] || name;
+        if (buffers[file]) { playBuffer(buffers[file], opts); return true; }
+        if (!FILES[file]) return false;
+        load(file).then((b) => {
+            if (b && enabled) playBuffer(b, opts);
+            else { const fb = FILE_FALLBACK[file] || (FILE_ALIAS[name] && name); if (fb && effects[fb]) effects[fb](); }
+        });
+        return true;
+    }
+    /* an endless loop that crossfades the file into itself, so the seam isn't heard */
+    function crossLoop(buf, vol) {
+        const X = Math.min(2, buf.duration / 4);
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, ctx.currentTime);
+        out.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 1.2);
+        out.connect(bus());
+        let alive = true, timer = 0;
+        const live = [];
+        const spawn = (at) => {
+            if (!alive) return;
+            at = Math.max(at, ctx.currentTime + 0.02);
+            const s = ctx.createBufferSource();
+            s.buffer = buf;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, at);
+            g.gain.linearRampToValueAtTime(1, at + X);
+            g.gain.setValueAtTime(1, at + buf.duration - X);
+            g.gain.linearRampToValueAtTime(0.0001, at + buf.duration);
+            s.connect(g).connect(out);
+            s.start(at);
+            s.stop(at + buf.duration + 0.05);
+            live.push(s); if (live.length > 3) live.shift();
+            const next = at + buf.duration - X;
+            timer = setTimeout(() => spawn(next), Math.max(0, (next - ctx.currentTime - 0.6) * 1000));
+        };
+        spawn(ctx.currentTime);
+        return {
+            setVolume(v) { if (alive) out.gain.setTargetAtTime(Math.max(v, 0.0001), ctx.currentTime, 0.15); },
+            stop(fade = 0.8) {
+                if (!alive) return;
+                alive = false;
+                clearTimeout(timer);
+                const t = ctx.currentTime;
+                out.gain.cancelScheduledValues(t);
+                out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), t);
+                out.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+                live.forEach((s) => { try { s.stop(t + fade + 0.05); } catch (e) { /* already stopped */ } });
+            }
+        };
+    }
+    /* a loop the caller holds and stops itself (kite string, running feet) */
+    function startLoop(name, vol = 0.7) {
+        const handle = { inner: null, stopped: false,
+            setVolume(v) { vol = v; if (this.inner) this.inner.setVolume(v); },
+            stop(f) { this.stopped = true; if (this.inner) this.inner.stop(f); } };
+        if (!enabled || !ensure() || !FILES[name]) return handle;
+        if (ctx.state === "suspended") ctx.resume();
+        load(name).then((b) => { if (b && enabled && !handle.stopped) handle.inner = crossLoop(b, vol); });
+        return handle;
+    }
+
+    /* welcome page: a midnight radio, our own sound in the style of the
+       old late-night ghost shows (no real jingle, voice or recording) */
+    effects.ghostRadio = function () {
+        // 1. turning the dial: static that sweeps, whistles between stations, crackles
+        noise({ dur: 1.7, vol: 0.13, freq: 2600, endFreq: 700, q: 1.4, attack: 0.05 });
+        noise({ start: 0.2, dur: 1.3, vol: 0.05, type: "highpass", freq: 4500, attack: 0.1 });
+        toneRaw({ freq: 2400, endFreq: 900, dur: 0.7, vol: 0.025 });
+        toneRaw({ freq: 700, endFreq: 1900, start: 0.75, dur: 0.6, vol: 0.022 });
+        [0.15, 0.4, 0.62, 0.95, 1.2, 1.45].forEach((s) => noise({ start: s, dur: 0.04, vol: 0.12, freq: 5200, q: 2 }));
+        // 2. the station locks: a low, uneasy hum and night wind
+        tone({ freq: 98, dur: 4.6, start: 1.6, vol: 0.06, type: "sawtooth", attack: 0.5 });
+        tone({ freq: 103.5, dur: 4.2, start: 1.7, vol: 0.04, type: "sine", attack: 0.6 });
+        noise({ start: 1.7, dur: 2.4, vol: 0.07, freq: 500, endFreq: 1400, q: 5, attack: 0.9 });
+        noise({ start: 3.4, dur: 2.2, vol: 0.06, freq: 1300, endFreq: 450, q: 5, attack: 0.4 });
+        // 3. a door creaks somewhere
+        toneRaw({ freq: 210, endFreq: 330, start: 2.6, dur: 0.55, vol: 0.05, type: "sawtooth", attack: 0.05 });
+        toneRaw({ freq: 330, endFreq: 260, start: 3.12, dur: 0.5, vol: 0.04, type: "sawtooth", attack: 0.03 });
+        [2.65, 2.75, 2.86, 3.0, 3.18, 3.3].forEach((s) => noise({ start: s, dur: 0.03, vol: 0.05, freq: 900, q: 6 }));
+        // 4. a whisper, then a far-away laugh
+        [3.9, 4.08, 4.3, 4.45].forEach((s, i) => noise({ start: s, dur: 0.14 + (i % 2) * 0.06, vol: 0.05, freq: 2600 + i * 300, q: 3, attack: 0.04 }));
+        [4.9, 5.12, 5.34, 5.58].forEach((s, i) => {
+            toneRaw({ freq: 240 - i * 14, endFreq: 205 - i * 14, start: s, dur: 0.17, vol: 0.03 - i * 0.004, type: "sawtooth", attack: 0.02 });
+            noise({ start: s, dur: 0.15, vol: 0.02, freq: 850, q: 4, attack: 0.02 });
+        });
+    };
+
+    /* a steady hiss the caller can turn up and down (TV snow) */
+    function hissLoop(vol = 0.1) {
+        const quiet = { setVolume() {}, stop() {} };
+        if (!enabled || !ensure()) return quiet;
+        if (ctx.state === "suspended") ctx.resume();
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer; src.loop = true;
+        const f = ctx.createBiquadFilter();
+        f.type = "highpass"; f.frequency.value = 1400; f.Q.value = 0.3;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g.gain.setTargetAtTime(vol, ctx.currentTime, 0.2);
+        src.connect(f).connect(g).connect(master);
+        src.start();
+        let alive = true;
+        return {
+            setVolume(v) { if (alive) g.gain.setTargetAtTime(Math.max(v, 0.0001), ctx.currentTime, 0.08); },
+            stop() { if (!alive) return; alive = false; g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.1); src.stop(ctx.currentTime + 0.6); }
+        };
+    }
+
+    /* place sounds that are real recordings */
+    const AMBIENCE_FILES = {
+        classroom: { file: "classroom", vol: 0.32 },
+        schoolGate: { file: "classroom", vol: 0.18 },
+        kidsField: { file: "kids", vol: 0.45 },
+        pond: { file: "pond", vol: 0.55 },
+        fanRoom: { file: "fan", vol: 0.28 }
+    };
+    let fileAmbience = null;
+
+    /* power cut: the fan in the room winds down */
+    effects.fanCut = function () {
+        effects.powerCut();
+        load("kidsCheer");
+        setTimeout(() => { if (enabled) playFile("kidsCheer", { vol: 0.7 }); }, 1100);   // "কারেন্ট গেছে!"
+
+        const go = (b) => {
+            if (!b || !enabled) return;
+            const { src, gain } = playBuffer(b, { vol: 0.5, offset: 3, dur: 2.6 });
+            const t = ctx.currentTime;
+            src.playbackRate.setValueAtTime(1, t);
+            src.playbackRate.exponentialRampToValueAtTime(0.35, t + 2.4);
+            gain.gain.setValueAtTime(0.5, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+        };
+        if (buffers.fan) go(buffers.fan); else load("fan").then(go);
+    };
+
     function stopAmbience() {
+        if (fileAmbience) { fileAmbience.stop(); fileAmbience = null; }
         if (!ambience) return;
         ambience.timers.forEach(clearInterval);
         ambience.nodes.forEach(({ src, gain }) => {
@@ -324,20 +505,35 @@ GCP.sound = (function () {
 
     let currentAmbience = null;
 
+    /* a place's sound plays only as you arrive: ~3.5 seconds, then it fades away */
+    const AMBIENCE_SECONDS = 3.5;
+    let ambienceTimer = 0;
     function startAmbience(name) {
+        clearTimeout(ambienceTimer);
         currentAmbience = name;
         if (!enabled || !ensure()) return;
         stopAmbience();
+        if (!name) return;
+        const rec = AMBIENCE_FILES[name];
+        if (rec) {
+            load(rec.file).then((b) => {
+                if (!b || !enabled || currentAmbience !== name || fileAmbience) return;
+                const mine = crossLoop(b, rec.vol);
+                fileAmbience = mine;
+                ambienceTimer = setTimeout(() => { mine.stop(1.2); if (fileAmbience === mine) fileAmbience = null; }, AMBIENCE_SECONDS * 1000);
+            });
+            return;
+        }
         const config = AMBIENCES[name];
         if (!config) return;
-        /* no continuous noise bed any more — it sounded like a constant
-           rumble on speakers. Only small, occasional sounds remain. */
         ambience = { nodes: [], timers: [] };
         if (config.every && config.event) {
+            config.event();
             ambience.timers.push(setInterval(() => {
                 if (enabled && document.visibilityState === "visible") config.event();
-            }, config.every));
+            }, Math.min(config.every, 1200)));
         }
+        ambienceTimer = setTimeout(stopAmbience, AMBIENCE_SECONDS * 1000);
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -347,18 +543,25 @@ GCP.sound = (function () {
     });
 
     return {
-        play(name) {
-            if (!enabled || !ensure() || !effects[name]) return;
+        /* opts (recorded sounds only): { vol, rate, dur, offset } */
+        play(name, opts) {
+            if (!enabled || !ensure()) return;
             if (ctx.state === "suspended") ctx.resume();
-            try { effects[name](); } catch (e) { console.warn("[GCP] sound", name, e); }
+            try {
+                if (playFile(name, opts)) return;
+                if (effects[name]) effects[name]();
+            } catch (e) { console.warn("[GCP] sound", name, e); }
         },
+        loop: startLoop,
+        hiss: hissLoop,
         ambience: startAmbience,
         setEnabled(value) {
             enabled = Boolean(value);
             if (enabled) {
                 if (!ensure()) { enabled = false; return false; }
                 ctx.resume();
-                if (currentAmbience) startAmbience(currentAmbience);
+                PRELOAD.forEach(load);
+                /* a place's sound belongs to the moment of arriving, so it isn't replayed here */
             } else {
                 stopAmbience();
             }

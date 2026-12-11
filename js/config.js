@@ -6,14 +6,14 @@
    people who see the picture can open the
    site. Put your real address here after
    you publish the site, for example:
-   "https://goldenchildhoodpassport.github.io/"
+   "https://goldenchildhood.github.io/"
    Leave it empty to use the address the
    page is opened from.
 ========================================== */
 
 window.GCP = window.GCP || {};
 
-GCP.SITE_URL = "https://goldenchildhoodpassport.github.io/";
+GCP.SITE_URL = "https://goldenchildhood.github.io/";
 
 GCP.siteUrl = function () {
     if (GCP.SITE_URL) return GCP.SITE_URL;
@@ -21,5 +21,5 @@ GCP.siteUrl = function () {
     if (!local && location.protocol.startsWith("http")) {
         return location.origin + location.pathname.replace(/[^/]*$/, "");
     }
-    return "https://goldenchildhoodpassport.github.io/";
+    return "https://goldenchildhood.github.io/";
 };

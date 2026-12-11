@@ -7,16 +7,15 @@
     <title>আমার শৈশবের পাসপোর্ট · Golden Childhood Passport</title>
     <meta name="description" content="Every childhood has a story. আমার শৈশবের পাসপোর্ট দেখো, তারপর নিজেরটা বানাও।">
     <meta property="og:title" content="আমার শৈশবের পাসপোর্ট ✦ Golden Childhood Passport">
-    <meta property="og:description" content="হারিকেন, BTV, Nokia, টিফিন চুরি… তোমার শৈশবের স্কোর কত?">
+    <meta property="og:description" content="হারিকেন, BTV, Nokia, টিফিন চুরি… আমি কতটা বাঁদর ছিলাম দেখো, তারপর নিজেরটা বানাও।">
     <meta name="theme-color" content="#2b2118">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atma:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Cinzel:wght@500;600;700&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/fonts.css?v=9.9">
 
-    <link rel="stylesheet" href="css/variables.css?v=7.4">
-    <link rel="stylesheet" href="css/scenes.css?v=7.4">
-    <link rel="stylesheet" href="css/passport.css?v=7.4">
+    <link rel="stylesheet" href="css/variables.css?v=8.0">
+    <link rel="stylesheet" href="css/scenes.css?v=8.0">
+    <link rel="stylesheet" href="css/passport.css?v=9.0">
+    <link rel="stylesheet" href="css/spread.css?v=10.1">
 </head>
 
 <body class="pp">
@@ -33,7 +32,7 @@
         <!-- ========== A. NO DATA YET ========== -->
         <section class="pp-panel" id="emptyStep" hidden>
             <h1>এখনো তোমার শৈশবের দিনটা শুরু হয়নি!</h1>
-            <p>পাসপোর্ট বানাতে আগে স্মৃতির প্রশ্নগুলোর উত্তর দিতে হবে।</p>
+            <p>পাসপোর্ট বানাতে আগে শৈশবের দিনটা ঘুরে আসতে হবে।</p>
             <a class="pp-btn pp-btn-primary" href="index.html">যাত্রা শুরু করো →</a>
         </section>
 
@@ -69,233 +68,70 @@
         </section>
 
         <!-- ========== C. THE PASSPORT ========== -->
-        <section class="pp-reveal" id="revealStep" hidden>
+        <section class="pv" id="revealStep" hidden>
 
-            <p class="pp-shared-note" id="sharedNote" hidden></p>
+            <p class="pv-note" id="sharedNote" hidden></p>
 
-            <div class="pp-book" id="book">
-                <!-- closed cover -->
-                <button class="pp-cover" id="cover" type="button" aria-label="পাসপোর্ট খোলো">
-                    <span class="pp-cover-top">গণ-শৈশব প্রজাতন্ত্র</span>
-                    <span class="pp-cover-emblem">
-                        <svg viewBox="0 0 100 100" aria-hidden="true">
-                            <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2"/>
-                            <circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="1"/>
-                            <path d="M50 18 L56 40 L78 46 L56 52 L50 74 L44 52 L22 46 L44 40 Z" fill="currentColor"/>
-                            <path d="M30 80 q20 -14 40 0" fill="none" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                    </span>
-                    <span class="pp-cover-title">শৈশবের<br>পাসপোর্ট</span>
-                    <span class="pp-cover-en">CHILDHOOD PASSPORT</span>
-                    <span class="pp-cover-chip"></span>
-                    <span class="pp-cover-edition" id="coverEdition"></span>
-                    <span class="pp-foil" aria-hidden="true"></span>
-                    <span class="pp-stitch" aria-hidden="true"></span>
-                    <span class="pp-cover-tap" id="coverTap">খুলতে চাপ দাও ☝</span>
-                </button>
+            <button class="pv-cover" id="cover" type="button" aria-label="পাসপোর্ট খোলো">
+                <span class="pv-cover-top">গণ-শৈশব প্রজাতন্ত্র</span>
+                <span class="pv-cover-emblem" aria-hidden="true">✦</span>
+                <span class="pv-cover-title">শৈশবের পাসপোর্ট</span>
+                <span class="pv-cover-en">CHILDHOOD PASSPORT</span>
+                <span class="pv-cover-name" id="coverName"></span>
+                <span class="pv-cover-tap">খুলতে চাপ দাও ☝</span>
+            </button>
 
-                <!-- open spread -->
-                <div class="pp-spread" id="spread">
-                    <!-- things tucked between the pages -->
-                    <div class="pp-tucked" id="tucked" aria-hidden="true"></div>
-                    <span class="pp-sheen" aria-hidden="true"></span>
-                    <!-- hidden UV ink, seen only under the UV torch -->
-                    <div class="pp-uv" id="uv" aria-hidden="true">
-                        <div class="pp-uv-half" id="uvLeft"></div>
-                        <div class="pp-uv-half" id="uvRight"></div>
-                    </div>
-                    <!-- LEFT: identity -->
-                    <div class="pp-page pp-left">
-                        <span class="pp-watermark" aria-hidden="true">🪁</span>
-                        <span class="pp-ribbon" id="ribbon"></span>
-                        <div class="pp-page-head">
-                            <span>গণ-শৈশব প্রজাতন্ত্র</span>
-                            <strong>শৈশবের পাসপোর্ট · CHILDHOOD PASSPORT</strong>
-                            <em class="pp-micro" aria-hidden="true">শৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশব</em>
-                        </div>
-                        <div class="pp-id">
-                            <span class="pp-laminate" aria-hidden="true"></span>
-                            <div class="pp-photo-col">
-                                <div class="pp-photo" id="ppPhoto">
-                                    <span class="pp-tape pp-tape-a"></span>
-                                    <span class="pp-holo" aria-hidden="true"></span>
-                                </div>
-                                <div class="pp-doodle" aria-hidden="true">
-                                    <svg viewBox="0 0 60 50"><path d="M30 46 C 26 34, 34 24, 28 6 M20 14 L28 4 L36 13"/></svg>
-                                    <span>এটা আমি!</span>
-                                    <svg class="pp-doodle-sun" viewBox="0 0 40 40"><circle cx="20" cy="20" r="7"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M9 9l4 4M27 27l4 4M31 9l-4 4M9 31l4-4"/></svg>
-                                </div>
-                            </div>
-                            <dl class="pp-fields">
-                                <div><dt>ডাকনাম / Name</dt><dd class="pp-hand" id="fName"></dd></div>
-                                <div><dt>যুগ / Generation</dt><dd id="fEra"></dd></div>
-                                <div><dt>জন্মসাল</dt><dd id="fYear"></dd></div>
-                                <div><dt>শৈশবের ঠিকানা</dt><dd id="fPlace"></dd></div>
-                                <div><dt>বেড়ে ওঠা</dt><dd id="fSetting"></dd></div>
-                                <div><dt>পাসপোর্ট নং</dt><dd class="pp-mono" id="fNumber"></dd></div>
-                            </dl>
-                        </div>
-                        <div class="pp-sign">
-                            <div class="pp-ghost" id="ppGhost" aria-hidden="true"></div>
-                            <span class="pp-hand pp-signature" id="fSign"></span>
-                            <small>বাহকের স্বাক্ষর · ইস্যু: <span id="fIssued"></span></small>
-                        </div>
-                        <div class="pp-identity" id="identity">
-                            <span>শৈশবের পরিচয় · তুমি ছিলে</span>
-                            <strong id="identityTitle"></strong>
-                            <b class="pp-identity-second" id="identitySecond" hidden></b>
-                            <em id="identityLine"></em>
-                        </div>
-
-                        <!-- how much of the childhood was lived -->
-                        <div class="pp-exp" id="exp">
-                            <div class="pp-exp-head">
-                                <span>অভিজ্ঞতার খতিয়ান</span>
-                                <p><strong id="expDid">০</strong><em>টা অভিজ্ঞতা<br>নিজে করেছ</em></p>
-                            </div>
-                            <div class="pp-exp-bar" aria-hidden="true"><i class="did" id="barDid"></i><i class="saw" id="barSaw"></i></div>
-                            <ul class="pp-exp-legend" id="expLegend"></ul>
-                            <p class="pp-exp-line" id="expLine"></p>
-                        </div>
-
-                        <div class="pp-mrz" id="mrz"></div>
-                    </div>
-
-                    <!-- RIGHT: score + stamps -->
-                    <div class="pp-page pp-right">
-                        <span class="pp-stain" aria-hidden="true"></span>
-                        <span class="pp-dogear" aria-hidden="true"></span>
-                        <span class="pp-perf" id="perf" aria-hidden="true"></span>
-                        <div class="pp-page-head">
-                            <span>ভিসা ও স্ট্যাম্প</span>
-                            <strong>VISAS · শৈশবের ১২টা জায়গা</strong>
-                            <em class="pp-micro" aria-hidden="true">GOLDENCHILDHOODGOLDENCHILDHOODGOLDENCHILDHOODGOLDENCHILDHOOD</em>
-                        </div>
-
-                        <div class="pp-score">
-                            <div class="pp-score-box">
-                                <strong id="scoreValue">০</strong><small>/১০০</small>
-                                <canvas class="pp-scratch" id="scratch" width="300" height="140" aria-label="ঘষে স্কোর দেখো"></canvas>
-                            </div>
-                            <div class="pp-score-meta">
-                                <span>Childhood Memories Score</span>
-                                <strong id="titleBn"></strong>
-                                <em id="titleEn"></em>
-                                <span class="pp-level" id="levelChip" aria-label="পাসপোর্টের লেভেল"></span>
-                            </div>
-                        </div>
-
-                        <ol class="pp-stamps" id="stamps"></ol>
-                        <p class="pp-missing" id="missingPlaces" hidden></p>
-
-                        <div class="pp-badges" id="badgeRow"></div>
-                        <div class="pp-seal" id="seal" aria-hidden="true"><span id="sealText"></span></div>
+            <div class="pv-view" id="view" hidden>
+                <div class="pv-modes" id="modes" hidden>
+                    <button type="button" class="on" data-mode="page">📖 পাতা ধরে দেখো</button>
+                    <button type="button" data-mode="whole">🖼️ পুরো ছবি</button>
+                </div>
+                <div class="pv-scroller" id="scroller">
+                    <div class="pv-scaler" id="scaler">
+                        <span class="pv-snap" aria-hidden="true"></span><span class="pv-snap r" aria-hidden="true"></span><span class="pv-snap e" aria-hidden="true"></span>
+                        <div class="pv-inner" id="inner"><div class="sp-stage" id="stage"></div></div>
                     </div>
                 </div>
-
-                <!-- pages 3–4 -->
-                <div class="pp-spread pp-spread-2" id="spread2" hidden>
-                    <div class="pp-page pp-left pp-album">
-                        <div class="pp-page-head">
-                            <span>পাতা ৩</span>
-                            <strong>স্মৃতির অ্যালবাম · MEMORY ALBUM</strong>
-                            <em class="pp-micro" aria-hidden="true">শৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশবশৈশব</em>
-                        </div>
-                        <p class="pp-album-sub">সবচেয়ে উজ্জ্বল চারটা জায়গা</p>
-                        <div class="pp-album-grid" id="albumGrid"></div>
-                        <p class="pp-album-sub">নিজের হাতে লেখা</p>
-                        <div class="pp-album-notes" id="albumNotes"></div>
-                        <div class="pp-prefs" id="prefs" hidden></div>
-                    </div>
-                    <div class="pp-page pp-right pp-badgebook">
-                        <div class="pp-page-head">
-                            <span>পাতা ৪</span>
-                            <strong>ব্যাজের খাতা · BADGE BOOK</strong>
-                            <em class="pp-micro" aria-hidden="true">GOLDENCHILDHOODGOLDENCHILDHOODGOLDENCHILDHOODGOLDENCHILDHOOD</em>
-                        </div>
-                        <p class="pp-badgebook-count" id="badgeCount"></p>
-                        <ol class="pp-coins" id="coins"></ol>
-                    </div>
+                <div class="pv-pager" id="pager" hidden>
+                    <button type="button" id="toLeft" disabled>← আগের পাতা</button>
+                    <span id="pageLabel">১/২</span>
+                    <button type="button" id="toRight">পরের পাতা →</button>
                 </div>
             </div>
 
-            <!-- turn pages + UV torch -->
-            <div class="pp-pager" id="pager" hidden>
-                <button class="pp-btn pp-btn-ghost" id="prevPage" type="button" disabled>← আগের পাতা</button>
-                <button class="pp-btn pp-btn-uv" id="uvBtn" type="button" aria-pressed="false">🔦 UV আলো ফেলো</button>
-                <button class="pp-btn pp-btn-ghost" id="nextPage" type="button">পাতা ওল্টাও →</button>
+            <div class="pv-actions" id="actions" hidden>
+                <button class="pv-btn gold" id="downloadBtn" type="button">⬇ ছবি নামাও</button>
+                <button class="pv-btn" id="shareBtn" type="button">↗ বন্ধুদের পাঠাও</button>
+                <label class="pv-adult" id="adultRow" hidden>
+                    <input type="checkbox" id="adultToggle">
+                    <span><b>🔞 বড়দের রসিকতা</b><small>অফিসারের মন্তব্যে একটু দুষ্টু লাইন বসবে</small></span>
+                </label>
+                <button class="pv-btn ghost" id="photoBtn" type="button">📷 ছবি বদলাও</button>
+                <a class="pv-btn gold" id="makeOwn" href="index.html" hidden>✦ নিজের পাসপোর্ট বানাও</a>
             </div>
-
-            <p class="pp-title-line" id="titleLine"></p>
-
-            <!-- level ladder: where you stand, what is next -->
-            <section class="pp-next" id="nextTier" hidden>
-                <p class="pp-next-eyebrow">পাসপোর্টের লেভেল</p>
-                <ol class="pp-ladder" id="ladder"></ol>
-                <div class="pp-next-bar"><i id="nextBar"></i></div>
-                <p id="nextText"></p>
-                <p class="pp-next-cheer" id="nextCheer"></p>
-                <a class="pp-btn pp-btn-primary pp-next-again" href="quiz.html" id="playAgain" hidden>🔄 আবার খেলো, লেভেল বাড়াও</a>
-            </section>
-
-            <!-- actions -->
-            <div class="pp-actions pp-final-actions" id="finalActions" hidden>
-                <button class="pp-btn pp-btn-primary" id="downloadBtn" type="button">⬇ ছবি হিসেবে নামাও</button>
-                <button class="pp-btn pp-btn-primary" id="shareBtn" type="button">↗ বন্ধুদের পাঠাও</button>
-                <a class="pp-btn pp-btn-ghost" href="quiz.html" id="editBtn">✎ উত্তর বদলাও</a>
-                <button class="pp-btn pp-btn-ghost" id="photoBtn" type="button">📷 ছবি বদলাও</button>
-            </div>
-            <div class="pp-actions" id="sharedActions" hidden>
-                <a class="pp-btn pp-btn-primary" href="index.html">✦ আমারটা বানাই</a>
-            </div>
-            <p class="pp-toast" id="ppToast" role="status" aria-live="polite"></p>
-
-            <!-- comparison with a friend -->
-            <section class="pp-compare" id="compare" hidden>
-                <h2>তুমি বনাম <span id="compareName"></span></h2>
-                <div class="pp-compare-score" id="compareScore"></div>
-                <div class="pp-envy" id="envy" hidden>
-                    <h3 id="envyTitle"></h3>
-                    <ul class="pp-envy-list" id="envyList"></ul>
-                </div>
-                <ul class="pp-compare-list" id="compareList"></ul>
-            </section>
-
-            <!-- CV style detail view -->
-            <section class="pp-cv" id="cv" hidden>
-                <header class="pp-cv-head">
-                    <span class="pp-eyebrow">বিস্তারিত · শৈশবের জীবনবৃত্তান্ত</span>
-                    <h2 id="cvName"></h2>
-                    <p id="cvSummary"></p>
-                </header>
-
-                <h3>জায়গা অনুযায়ী স্মৃতি</h3>
-                <ul class="pp-bars" id="cvBars"></ul>
-
-            </section>
+            <p class="pv-pending" id="pending" hidden></p>
         </section>
+
     </main>
 
-    <canvas id="exportCanvas" width="1080" height="1350" hidden></canvas>
+    <div class="pv-toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="js/config.js?v=7.4"></script>
-    <script src="js/vendor/qrcode.js?v=7.4"></script>
-    <script src="js/data/questions.js?v=7.4"></script>
-    <script src="js/data/journey.js?v=7.4"></script>
-    <script src="js/data/badges.js?v=7.4"></script>
-    <script src="js/data/titles.js?v=7.4"></script>
-    <script src="js/data/tiers.js?v=7.4"></script>
-    <script src="js/data/keepsakes.js?v=7.4"></script>
-    <script src="js/data/scenes.js?v=7.4"></script>
-    <script src="js/utils/helpers.js?v=7.4"></script>
-    <script src="js/modules/storage.js?v=7.4"></script>
-    <script src="js/modules/generation.js?v=7.4"></script>
-    <script src="js/modules/scoring.js?v=7.4"></script>
-    <script src="js/modules/badge-engine.js?v=7.4"></script>
-    <script src="js/modules/sound.js?v=7.4"></script>
-    <script src="js/modules/scene.js?v=7.4"></script>
-    <script src="js/modules/photo-upload.js?v=7.4"></script>
-    <script src="js/modules/report.js?v=7.4"></script>
-    <script src="js/modules/passport.js?v=7.4"></script>
+    <script src="js/config.js?v=9.9"></script>
+    <script src="js/vendor/qrcode.js?v=9.0"></script>
+    <script src="js/vendor/html-to-image.js?v=9.9"></script>
+    <script src="js/data/questions.js?v=9.0"></script>
+    <script src="js/data/journey.js?v=9.0"></script>
+    <script src="js/data/memories.js?v=9.9"></script>
+    <script src="js/data/art.js?v=9.9"></script>
+    <script src="js/data/tiers.js?v=9.0"></script>
+    <script src="js/data/passport-data.js?v=9.9"></script>
+    <script src="js/utils/helpers.js?v=9.0"></script>
+    <script src="js/modules/storage.js?v=9.0"></script>
+    <script src="js/modules/generation.js?v=9.0"></script>
+    <script src="js/modules/scoring.js?v=9.0"></script>
+    <script src="js/modules/sound.js?v=10.0"></script>
+    <script src="js/modules/photo-upload.js?v=9.0"></script>
+    <script src="js/modules/spread.js?v=10.1"></script>
+    <script src="js/modules/passport.js?v=10.1"></script>
 </body>
 </html>
