@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
             key: "nickname",
             question: "ছোটবেলায় সবাই তোমাকে কী নামে ডাকত?",
             helper: "ডাকনামটাই লেখো — পাসপোর্টে আর পুরো যাত্রায় এই নামেই ডাকা হবে।",
-            type: "text", placeholder: "যেমন: টুটুল, মিতু, বাবু…", max: 30,
+            type: "text", placeholder: "যেমন: মোঃ নাফিজুল ইসলাম, মুঈদ…", max: 30,
             validate: (v) => (v.trim().length >= 1 ? "" : "একটা নাম তো লাগবেই!"),
             react: (v) => `আচ্ছা ${v.trim()}, চলো পরেরটা।`
         },
