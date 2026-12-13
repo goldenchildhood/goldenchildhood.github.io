@@ -302,7 +302,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const radioBtn = $("wRadio");
     let radioPlayed = false, radioTimer = 0, radioAudio = null;
-    function radioOff() { radioBtn.classList.remove("on"); }
+    function radioOff() { radioBtn.classList.remove("on"); if (stopBtn) stopBtn.hidden = true; const hs = document.getElementById("wHintStop"); if (hs) hs.hidden = true; }
+    /* the stop button sits beside the radio chip while it plays: one press and it is silent at once.
+       Touching the screen again plays it from the top, as before. */
+    let stopBtn = null;
+    if (radioBtn) {
+        stopBtn = document.createElement("button");
+        stopBtn.type = "button"; stopBtn.id = "wRadioStop"; stopBtn.className = "w-radio-stop"; stopBtn.hidden = true;
+        stopBtn.setAttribute("aria-label", "রেডিও বন্ধ করো");
+        stopBtn.innerHTML = `<span aria-hidden="true">⏹</span> রেডিও বন্ধ`;
+        radioBtn.insertAdjacentElement("afterend", stopBtn);
+        stopBtn.addEventListener("click", (e) => { e.stopPropagation(); stopRadio(); });
+    }
+    function stopRadio() {
+        clearTimeout(radioTimer);
+        if (radioAudio) { try { radioAudio.pause(); radioAudio.currentTime = 0; } catch (e) { /* not loaded */ } }
+        if (GCP.sound && GCP.sound.stopFresh) GCP.sound.stopFresh();
+        radioOff();
+    }
     function synthRadio() {
         if (!GCP.sound || !GCP.sound.isSupported()) return;
         if (!GCP.sound.isEnabled()) GCP.sound.setEnabled(true);
@@ -314,6 +331,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function radio() {
         markHint();
         radioBtn.classList.add("on");
+        if (stopBtn) stopBtn.hidden = false;
+        const hs = document.getElementById("wHintStop"); if (hs) hs.hidden = false;
         if (radioAudio) {
             radioAudio.currentTime = 0;                              // every touch starts it again from the top
             radioAudio.play().catch(() => synthRadio());
@@ -326,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hint = document.createElement("button");
     hint.type = "button";
     hint.className = "w-hint";
-    hint.innerHTML = `<span class="w-hint-hand" aria-hidden="true">👆</span><span class="w-hint-radio" aria-hidden="true">📻</span><span><b id="wHintB">যেকোনো জায়গায় ছোঁও</b><small id="wHintS">মাঝরাতের ভূতের রেডিও বেজে উঠবে… 🔊</small></span>`;
+    hint.innerHTML = `<span class="w-hint-hand" aria-hidden="true">👆</span><span class="w-hint-radio" aria-hidden="true">📻</span><span><b id="wHintB">যেকোনো জায়গায় ছোঁও</b><small id="wHintS">মাঝরাতের ভূতের রেডিও বেজে উঠবে… 🔊</small></span><span class="w-hint-stop" id="wHintStop" role="button" aria-label="রেডিও বন্ধ করো" hidden>⏹ বন্ধ</span>`;
     /* desktop: fit the text block into the space between the header and the strip of names,
        whatever the screen's height, so nothing is cut off and the strip always shows */
     const copyBox = document.querySelector(".w-copy"), heroBox = document.querySelector(".w-hero");
@@ -363,12 +382,15 @@ document.addEventListener("DOMContentLoaded", () => {
         hint.querySelector("#wHintS").textContent = "যেকোনো জায়গায় ছুঁলেই রেডিও শুরু থেকে বাজবে 📻";
     }
     const hideHint = () => {};
-    hint.addEventListener("click", () => { radioPlayed = true; radio(); });
+    hint.addEventListener("click", (e) => {
+        if (e.target.closest && e.target.closest("#wHintStop")) { stopRadio(); return; }
+        radioPlayed = true; radio();
+    });
 
     /* every touch on the welcome screen plays it again from the start */
     const onTouch = (e) => {
         if (root.hidden || (GCP.storage.getSettings() || {}).radioOff) return;
-        if (e.target && e.target.closest && e.target.closest("#startJourney, .w-pass, #passportLink, #wRadio, .w-hint, a")) return;
+        if (e.target && e.target.closest && e.target.closest("#startJourney, .w-pass, #passportLink, #wRadio, #wRadioStop, .w-hint, a")) return;
         radioPlayed = true;
         radio();
     };

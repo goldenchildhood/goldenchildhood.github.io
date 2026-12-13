@@ -575,6 +575,13 @@ GCP.sound = (function () {
             master = bus;                       // the effect's notes connect to "master" as they are made
             try { effects[name](); } catch (e) { console.warn("[GCP] sound", name, e); } finally { master = main; }
         },
+        /* cut whatever playFresh started, at once */
+        stopFresh() {
+            if (!ctx || !freshBus) return;
+            const old = freshBus; freshBus = null;
+            old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.015);
+            setTimeout(() => { try { old.disconnect(); } catch (e) { /* gone */ } }, 200);
+        },
         /* a copy of everything that plays, as a stream (the passport video records it) */
         capture() {
             if (!ensure() || !ctx.createMediaStreamDestination) return null;

@@ -15,12 +15,12 @@ An interactive Bengali web experience. You spend one day back in a Bangladeshi c
 | Step | Page | What happens |
 |---|---|---|
 | 1. Welcome | `index.html` | Painted memories crossfade behind the title, a midnight "ghost radio" plays on the first touch, then a door to childhood and a short passport application (nickname, birth year, hometown) |
-| 2. A day in childhood | `quiz.html` | 12 painted places from morning to night, with a tracker at the top to go back to any place you have visited. In each one you touch the memories that were yours (128 in all, no questions), then play that place's game |
+| 2. A day in childhood | `quiz.html` | 12 painted places from morning to night, with a tracker at the top to go back to any place you have visited. In each one you touch the memories that were yours (132 in all, no questions), then play that place's game |
 | 3. The passport | `passport.html` | The passport opens on a two-page spread, stamps land one by one, and you can download it as a wide 1310×1110 image (the open book with the boarding pass beside it) or send a link |
 
 ## What's inside
 
-- **128 memories in 12 places.** School, tiffin, the pond, the courtyard playhouse, the almirah, the street, the neighbourhood field, TV and radio, Abbu's phone, the cyber cafe, the load-shedding night, family.
+- **132 memories in 12 places.** School, tiffin, the pond, the courtyard playhouse, the almirah, the street, the neighbourhood field, TV and radio, Abbu's phone, the cyber cafe, the load-shedding night, family.
 - **20 games, plus Ammu's broom.** কলম খেলা, খাতায় ক্রিকেট, টিফিন বাঁচাও, লাটিম, ঘুড়ি, মার্বেল, দাঁড়িয়াবান্ধা, কানামাছি, সাতচাড়া, মোরগ লড়াই, ঢিলের ব্যাঙলাফ, বেব্লেড, রান্নাবাটি, ফেরিওয়ালাকে ধরো, বায়োস্কোপ, অ্যান্টেনা ঘোরাও, Snake, Arcade মারামারি, রাজা-মন্ত্রী-চোর-পুলিশ, দুপুরে পালাও. The field games run against the sunset; when the sun goes down, Ammu comes with the broom.
 - **Small moments inside the places.**
   - The lights go out as you reach the load-shedding night.
@@ -39,7 +39,7 @@ An interactive Bengali web experience. You spend one day back in a Bangladeshi c
 
 ## Art and sound
 
-- **Illustrations:** made for this project (backgrounds, 128 memory stickers, characters, welcome pictures). Everything in the arcade game is drawn in code. No characters or art from existing games, shows or brands are used.
+- **Illustrations:** made for this project (backgrounds, 128 memory stickers (the 4 newest memories show their emoji), characters, welcome pictures). Everything in the arcade game is drawn in code. No characters or art from existing games, shows or brands are used.
 - **Sound:**
   - Recorded effects are CC0 recordings from Freesound; the list is in [`docs/sound-credits.md`](docs/sound-credits.md).
   - Everything else is synthesised in code with the Web Audio API.
@@ -66,7 +66,7 @@ css/
 js/
   config.js      site URL used in QR codes and share links
   data/
-    memories.js      the 12 places, 128 memories, each place's games
+    memories.js      the 12 places, 132 memories, each place's games
     art.js           which painting goes where
     passport-data.js characters, roasts, visas, badges
   modules/

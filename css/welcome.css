@@ -770,3 +770,35 @@
     .w-cta-row { margin-top: 14px; }
     .w-chips { margin-top: 12px; }
 }
+
+/* ---------- performance ----------
+   The rewind sets [hidden] when it ends, but .w-rewind's own display:flex
+   beat it, so a full-screen layer kept animating (grain + projector)
+   behind the page forever. */
+.w-rewind[hidden] { display: none !important; }
+
+/* phones: blur-behind over a moving picture is redrawn every frame — the
+   most common cause of lag on mid/low-end Android. Same look, solid glass. */
+@media (pointer: coarse), (max-width: 760px) {
+    .w-chapter, .w-hint, .w-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .w-chapter { background: rgba(30, 20, 10, .55); }
+    .w-dust i { box-shadow: none; }
+    .w-dust i:nth-child(n + 13) { display: none; }
+    body::before { animation: none; }
+}
+
+/* stop button beside the radio chip (shows while it plays) */
+.w-radio-stop {
+    display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 6px 12px 6px 10px;
+    border: 1px solid rgba(255, 150, 130, .75); border-radius: 999px; cursor: pointer;
+    background: #5a1d16; color: #ffe3da; font: 600 13px "Hind Siliguri", sans-serif; box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+    animation: wStopIn .25s ease-out;
+}
+.w-radio-stop[hidden] { display: none; }
+.w-radio-stop:hover { background: #7a261c; }
+@keyframes wStopIn { from { opacity: 0; transform: scale(.85); } }
+.w-hint-stop {
+    flex: 0 0 auto; margin-left: 4px; padding: 6px 12px; border-radius: 999px;
+    background: #8a2a1e; color: #fff1ea; font: 700 13px "Hind Siliguri", sans-serif; border: 1px solid rgba(255, 170, 150, .8);
+}
+.w-hint-stop[hidden] { display: none; }

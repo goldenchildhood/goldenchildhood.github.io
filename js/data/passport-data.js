@@ -109,11 +109,11 @@ window.GCP = window.GCP || {};
 
     /* colour themes for the passport: the visitor picks one before saving the picture */
     GCP.PASSPORT_THEMES = [
-        { id: "red",   name: "লাল মলাট",       sw: ["#7a1d1d", "#1f6b6b"] },
-        { id: "green", name: "সবুজ পাসপোর্ট",   sw: ["#1d4a32", "#5a3a22"] },
-        { id: "blue",  name: "নীল ডায়েরি",      sw: ["#22366a", "#8a4a2a"] },
-        { id: "sepia", name: "পুরোনো ফটো",      sw: ["#5a3a22", "#d9c08a"] },
-        { id: "night", name: "লোডশেডিংয়ের রাত", sw: ["#14182a", "#f0a340"] }
+        { id: "red",   name: "লাল মলাট",       sw: ["#7a1d1d", "#1f6b6b"], cov: ["#8a2320", "#4e1210"], desk: ["#2a6964", "#0a201e"] },
+        { id: "green", name: "সবুজ পাসপোর্ট",   sw: ["#1d4a32", "#5a3a22"], cov: ["#2a6444", "#123222"], desk: ["#6b4529", "#1e120a"] },
+        { id: "blue",  name: "নীল ডায়েরি",      sw: ["#22366a", "#8a4a2a"], cov: ["#2e4886", "#141f44"], desk: ["#a5583a", "#391a0e"] },
+        { id: "sepia", name: "পুরোনো ফটো",      sw: ["#5a3a22", "#d9c08a"], cov: ["#6a4a2c", "#2c1c0e"], desk: ["#4a3a2a", "#120d08"] },
+        { id: "night", name: "লোডশেডিংয়ের রাত", sw: ["#14182a", "#f0a340"], cov: ["#7a1d1d", "#2c0808"], desk: ["#1e2438", "#05070e"] }
     ];
     GCP.INKS = ["#22386b", "#c23b22", "#1f6b6b", "#b8860b", "#7a1d1d"];      // old print inks: navy, vermilion, bottle teal, mustard, maroon
 })();

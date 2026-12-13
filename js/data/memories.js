@@ -2,7 +2,7 @@
    GOLDEN CHILDHOOD PASSPORT
    MEMORIES v3 — "ছুঁয়ে দাও, প্রশ্ন নেই"
    ------------------------------------------
-   12 places of one childhood day, ~128
+   12 places of one childhood day, 132
    memories. Each memory is a sticker the
    player touches if it was part of their
    childhood. Then the place's game.
@@ -135,6 +135,8 @@ window.GCP = window.GCP || {};
         ["S14", "school-life", "🧽", "সুগন্ধি রাবার আর পেন্সিল বক্স", E00, { thing: 1 }],
         ["S15", "school-life", "🪧", "স্লেট-পেন্সিল আর চক", E90, { thing: 1 }],
         ["S16", "school-life", "🙉", "কানে ধরে দাঁড়ানো", null, { naughty: 1 }],
+        ["S17", "school-life", "🎋", "স্যারের বেতের বাড়ি", E9000, { naughty: 1 }],
+        ["S18", "school-life", "✍️", "রেজাল্ট কার্ডে নকল সাইন", null, { naughty: 1, rare: 1 }],
 
         // ২. টিফিন ও দোকান
         ["S01", "food-tiffin", "🍱", "অন্যের টিফিন খাওয়া", null, { naughty: 1 }],
@@ -161,7 +163,7 @@ window.GCP = window.GCP || {};
         ["P01", "playhouse", "💒", "জামাই-বউ খেলা", null, {}],
         ["P02", "playhouse", "🪆", "পুতুল খেলা আর পুতুলের বিয়ে", E9000, { thing: 1 }],
         ["P03", "playhouse", "🍲", "রান্নাবাটি-চড়ুইভাতি", null, {}],
-        ["P04", "playhouse", "🍃", "পাতার টাকায় দোকান দোকান", null, {}],
+        ["P04", "playhouse", "🍃", "পাতার টাকায় কেনাবেচা, জুয়া", null, {}],
         ["P05", "playhouse", "👩‍🏫", "টিচার-টিচার খেলা", null, {}],
 
         // ৫. আলমারির খেলনা ও সংগ্রহ
@@ -183,6 +185,8 @@ window.GCP = window.GCP || {};
         ["C09", "city-transport", "🚲", "বাবার সাইকেলের সামনে বসা", null, {}],
         ["SP01", "city-transport", "🔔", "ফেরিওয়ালার ডাকে দৌড়", null, {}],
         ["C10", "city-transport", "🎞️", "বানরখেলা আর বায়োস্কোপ", E9000, {}],
+        ["C11", "city-transport", "🏫", "ছুটির পর গার্লস স্কুলের সামনে দিয়ে ফেরা", null, { naughty: 1 }],
+        ["C12", "city-transport", "🎒", "স্কুলের নাম করে বন্ধুদের সাথে ঘোরা", null, { naughty: 1 }],
 
         // ৭. এলাকার মাঠ
         ["G08", "games-sports", "🙈", "লুকোচুরি, কানামাছি", null, {}],
