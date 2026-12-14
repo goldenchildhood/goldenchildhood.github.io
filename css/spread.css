@@ -464,10 +464,14 @@
 .pv-theme i { width: 26px; height: 26px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
 .pv-theme.on { border-color: #ffd27a; background: rgba(255, 210, 122, .18); }
 .th-blue .sp-lnk { padding: 6px 3px; }
-.th-blue .sp-lnk span { font-size: 12.5px !important; }
+.th-blue .sp-lnk span { letter-spacing: -.2px; }
 
 .pv-back { align-self: flex-start; margin: 0 0 8px 4px; padding: 7px 14px; border: 1.5px solid rgba(255, 233, 191, .35); border-radius: 999px;
     background: rgba(0, 0, 0, .3); color: #ffe9bf; font: 700 14px "Hind Siliguri"; cursor: pointer; }
 .pv-view { display: flex; flex-direction: column; }
 .sp-visa.off b { margin-top: 9px; }
 .sp-bw.off .sp-bn { margin-top: 9px; }
+
+/* the site's address on two lines, so it is never cut off */
+.sp-lnk span { display: block; }
+.sp-lnk .sp-lnk2 { opacity: .85; font-weight: 600; margin-top: -2px; }

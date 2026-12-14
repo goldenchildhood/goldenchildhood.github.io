@@ -284,7 +284,13 @@ GCP.spread = (function () {
         const themes = (GCP.PASSPORT_THEMES || []).map((t) => t.id);
         const theme = themes.includes(opts.theme) ? opts.theme : "red";
         themes.forEach((t) => stage.classList.toggle("th-" + t, t === theme));
-        const sign = m.nickname.length > 12 ? m.nickname.split(/\s+/)[0] : m.nickname;
+        /* a long name signs with its first real word: "মোঃ নাফিজুল ইসলাম" → "নাফিজুল", not "মোঃ" */
+        const firstWord = (n) => {
+            const w = String(n).trim().split(/\s+/);
+            while (w.length > 1 && /^(মোঃ|মো:|মোঃ|মো\.|মোহাম্মদ|মোহাম্মাদ|মুহাম্মদ|মুহাম্মাদ|মোছাঃ|মোসাঃ|মোসাম্মৎ|মিসেস|শেখ|সৈয়দ|md\.?|mohammad|mohammed|muhammad|mst\.?|mrs\.?|sk\.?|syed)$/i.test(w[0])) w.shift();
+            return w[0];
+        };
+        const sign = m.nickname.length > 12 ? firstWord(m.nickname) : m.nickname;
 
         stage.innerHTML = `
         <div class="sp-book">
@@ -347,10 +353,12 @@ GCP.spread = (function () {
           <div class="sp-bt2">
             <h2>${line1}</h2>
             <p>তোমার ছোটবেলায় কী কী লুকিয়ে আছে? একবার ঢুকে দেখো ↓</p>
-            <span class="sp-lnk"><span data-fit="16">${esc(site)}</span></span>
+            <span class="sp-lnk">${site.indexOf(".") > 0
+                ? `<span data-fit="19">${esc(site.slice(0, site.indexOf(".")))}</span><span class="sp-lnk2" data-fit="14">${esc(site.slice(site.indexOf(".")))}</span>`
+                : `<span data-fit="16">${esc(site)}</span>`}</span>
           </div>
           <div class="sp-bp">
-            <div><small>যাত্রী</small><b data-fit="22">${esc(m.nickname.length > 14 ? m.nickname.split(/\s+/)[0] : m.nickname)}</b></div>
+            <div><small>যাত্রী</small><b data-fit="22">${esc(m.nickname.length > 14 ? firstWord(m.nickname) : m.nickname)}</b></div>
             <div><small>যাত্রাপথ</small><b>এখন ✈ শৈশব</b></div>
           </div>
           <div class="sp-gate"><span>গেট</span><b>${m.birthYear ? bn(m.birthYear) : "—"}</b><span>সিট: বাঁদর-${bn(m.banor)}</span></div>
