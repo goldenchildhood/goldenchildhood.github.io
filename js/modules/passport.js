@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (theme.cov) { $("cover").style.setProperty("--c1", theme.cov[0]); $("cover").style.setProperty("--c2", theme.cov[1]); }
     }
 
-    function reveal(model) {
+    function reveal(model, { direct = false } = {}) {
         show("reveal");
         $("coverName").textContent = model.nickname;
         coverTheme(model);
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
         /* the landing is the big moment, so it always waits for that first touch and is heard,
            even if the journey was played without sound */
         const canSound = Boolean(GCP.sound && GCP.sound.isSupported());
-        let waiting = !reduced && canSound;
+        let waiting = !reduced && canSound && !direct;
         let droppedAt = 0;
         if (waiting) {
             intro.classList.add("waiting");
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 land();
             };
             window.addEventListener("pointerdown", drop, true);
-        } else {
+        } else if (!direct) {
             land();
         }
 
@@ -193,7 +193,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }, reduced ? 0 : 420);
             setTimeout(() => intro.classList.add("gone"), reduced ? 0 : 1050);
-            setTimeout(() => {
+            setTimeout(showOpen, reduced ? 0 : 1380);
+        };
+        const showOpen = () => {
                 intro.hidden = true;
                 $("view").hidden = false;
                 $("actions").hidden = false;
@@ -203,9 +205,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (model.own) saveSettings({ revealed: true });
                 showPending(model);
                 if (!history.state || history.state.pv !== "open") history.pushState({ pv: "open" }, "");   // Back returns to the cover
-            }, reduced ? 0 : 1380);
         };
         $("cover").onclick = open;
+        if (direct) showOpen();                                          // came from Facebook: already opened there once
 
         /* back to the closed cover: it drops onto the table again, in the colour now picked */
         reveal.toCover = () => {
@@ -269,6 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* the video: the closed passport drops, opens, and the spread comes up */
     async function makeVideo(model) {
+        if (GCP.inapp.active) { GCP.inapp.ask("ভিডিও"); return; }
         if (!GCP.passportVideo || !GCP.passportVideo.supported()) {
             toast("এই browser-এ ভিডিও বানানো যায় না 😔 Chrome-এ চেষ্টা করো, নয়তো ছবি নামাও।");
             return;
@@ -327,6 +330,26 @@ document.addEventListener("DOMContentLoaded", () => {
     function bindActions(model) {
         $("downloadBtn").onclick = async () => {
             const btn = $("downloadBtn");
+            if (GCP.inapp.active) {
+                /* an iPhone's share sheet can save the picture even here; Android must go to Chrome */
+                if (GCP.inapp.ios && navigator.canShare) {
+                    btn.disabled = true;
+                    toast("ছবি তৈরি হচ্ছে…");
+                    try {
+                        const file = await makeFile(model);
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file] });
+                            btn.disabled = false;
+                            return;
+                        }
+                    } catch (e) {
+                        if (e && e.name === "AbortError") { btn.disabled = false; return; }
+                    }
+                    btn.disabled = false;
+                }
+                GCP.inapp.ask("ছবি");
+                return;
+            }
             btn.disabled = true;
             toast("ছবি তৈরি হচ্ছে…");
             try {
@@ -474,6 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const arrived = GCP.inapp.receive();                                 // sent here from the Facebook / Messenger browser
     const model = GCP.spread.compute();
     const answered = Object.keys(GCP.storage.getJourney().answers || {}).length;
     if (!GCP.storage.getProfile() || answered < 3) {
@@ -481,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
     bindActions(model);
-    if (!settings().photoDone) photoStep(model);
+    if (arrived) { reveal(model, { direct: true }); toast("পাসপোর্ট চলে এসেছে ✓ এবার “ছবি নামাও” চাপো"); }
+    else if (!settings().photoDone) photoStep(model);
     else reveal(model);
 });

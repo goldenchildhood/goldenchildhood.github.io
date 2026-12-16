@@ -802,3 +802,17 @@
     background: #8a2a1e; color: #fff1ea; font: 700 13px "Hind Siliguri", sans-serif; border: 1px solid rgba(255, 170, 150, .8);
 }
 .w-hint-stop[hidden] { display: none; }
+
+.w-cta-link[hidden] { display: none; }            /* only for visitors who already have a passport */
+
+/* phones: the start button is always in reach at the bottom of the screen */
+@media (max-width: 719px) {
+    .w-hero { z-index: 6; }                          /* keeps the fixed button above the running ticker */
+    .w-cta-row { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; flex-direction: column; gap: 8px; margin: 0;
+        padding: 18px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(243, 230, 203, 0), #f3e6cb 34%); }
+    .w-cta-row .w-cta { width: min(420px, 100%); justify-content: center; }
+    .w-welcome { padding-bottom: 96px; }
+    .w-hint { bottom: 112px; }
+    .w-welcome:has(#passportLink:not([hidden])) { padding-bottom: 150px; }
+    body:has(#passportLink:not([hidden])) .w-hint { bottom: 168px; }
+}

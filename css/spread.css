@@ -475,3 +475,12 @@
 /* the site's address on two lines, so it is never cut off */
 .sp-lnk span { display: block; }
 .sp-lnk .sp-lnk2 { opacity: .85; font-weight: 600; margin-top: -2px; }
+
+/* inside Facebook / Messenger: "open it in Chrome to save" */
+.ia { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(10, 6, 3, .8); overflow-y: auto; }
+.ia-box { width: min(420px, 100%); padding: 24px 20px; border-radius: 18px; background: #241812; color: #f3e3c3; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); font: 500 16px/1.6 "Hind Siliguri", sans-serif; }
+.ia-box h2 { margin: 0 0 8px; color: #ffe9bf; font: 800 22px/1.35 "Baloo Da 2", "Hind Siliguri", sans-serif; }
+.ia-box p { margin: 0 0 16px; }
+.ia-box .ia-open { display: flex; justify-content: center; width: 100%; box-sizing: border-box; text-decoration: none; }
+.ia-box .ia-alt { margin: 18px 0 12px; font-size: 14px; color: #d8c39c; }
+.ia-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

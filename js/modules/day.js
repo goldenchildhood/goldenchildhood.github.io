@@ -162,7 +162,7 @@
     /* ---------- 0. start ---------- */
     function intro() {
         const name = profile && profile.nickname ? profile.nickname : "";
-        const gameCount = places.reduce((n, p) => n + p.games.filter((g) => GCP.GAMES[g]).length, 0);
+        const gameCount = places.reduce((n, p) => n + p.games.filter((g) => GCP.GAMES[g]).reduce((k, g) => k + (g === "fieldEvening" ? GCP.FIELD_GAMES.length : 1), 0), 0);   // the evening field holds 7 games
         const resuming = index > 0 && index < places.length;
         document.body.style.setProperty("--accent", "#713c35");
         const el = show(`
